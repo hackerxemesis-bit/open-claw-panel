@@ -22,8 +22,14 @@ Phát triển bởi **Vũ Duy Mạnh** và cộng đồng **OpenClaw VN**.
 - Đã cài đặt [OpenClaw](https://github.com/openclaw/openclaw) thành công.
 - Máy tính đã cài đặt Python 3.
 
-### 2. Tải về và Chạy
-1. Tải toàn bộ source code này về máy.
+### ⚡ Cách 1: Cài đặt SIÊU TỐC bằng chính OpenClaw (Khuyên dùng)
+Nếu bạn đang sử dụng chính **OpenClaw (AI Agent)** để làm việc, bạn chỉ cần gửi link GitHub dự án này (`https://github.com/manhvicky/openclaw-admin`) và yêu cầu nó:
+> *"Hãy clone và cài đặt OpenClaw Admin Panel từ repo này, sau đó khởi động server cho mình."*
+
+OpenClaw sẽ tự động thực hiện mọi bước từ kéo code đến kích hoạt server cho bạn chỉ trong tích tắc!
+
+### 🛠️ Cách 2: Cài đặt Thủ công
+1. Tải toàn bộ source code này về máy (hoặc dùng lệnh `git clone`).
 2. Mở Terminal (hoặc CMD) tại thư mục chứa code.
 3. Chạy lệnh:
    ```bash
