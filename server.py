@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""OpenClaw Admin Panel - Backend Server v2"""
+"""OpenClaw Admin Panel - Backend Server v2 (Enhanced)"""
 
-import json, os, re, shutil, subprocess
+import json, os, re, shutil, subprocess, socket, uuid
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
-OPENCLAW_DIR = Path.home() / ".openclaw"
+OPENCLAW_DIR = Path(r"C:\Users\Administrator\.openclaw")
 CONFIG_FILE = OPENCLAW_DIR / "openclaw.json"
 MEMORY_DIR = OPENCLAW_DIR / "workspace" / "memory"
 CRON_FILE = OPENCLAW_DIR / "cron" / "jobs.json"
@@ -18,11 +18,14 @@ SESSIONS_DIR = OPENCLAW_DIR / "agents" / "main" / "sessions"
 SKILLS_DIR = OPENCLAW_DIR / "workspace" / "skills"
 WORKSPACE_DIR = OPENCLAW_DIR / "workspace"
 LOGS_DIR = OPENCLAW_DIR / "logs"
+AUTH_PROFILES = OPENCLAW_DIR / "agents" / "main" / "agent" / "auth-profiles.json"
+PROXIES_FILE = Path("E:/anti-server/openclaw-panel/data/proxies.json")
+OPENCLAW_CMD = r"C:\Users\Administrator\AppData\Roaming\npm\openclaw.cmd"
 PORT = 8765
 
 def read_config():
     try:
-        return json.loads(CONFIG_FILE.read_text())
+        return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
     except Exception as e:
         return {"error": str(e)}
 
@@ -71,7 +74,7 @@ def delete_memory_file(filename):
 
 def get_cron_jobs():
     try:
-        data = json.loads(CRON_FILE.read_text())
+        data = json.loads(CRON_FILE.read_text(encoding="utf-8"))
         jobs = data.get("jobs", [])
         for j in jobs:
             s = j.get("state", {})
@@ -86,7 +89,7 @@ def get_cron_jobs():
 
 def toggle_cron_job(job_id, enabled):
     try:
-        data = json.loads(CRON_FILE.read_text())
+        data = json.loads(CRON_FILE.read_text(encoding="utf-8"))
         for j in data["jobs"]:
             if j["id"] == job_id:
                 j["enabled"] = enabled
@@ -99,7 +102,7 @@ def toggle_cron_job(job_id, enabled):
 
 def delete_cron_job(job_id):
     try:
-        data = json.loads(CRON_FILE.read_text())
+        data = json.loads(CRON_FILE.read_text(encoding="utf-8"))
         data["jobs"] = [j for j in data["jobs"] if j["id"] != job_id]
         shutil.copy2(CRON_FILE, str(CRON_FILE) + ".admin-bak")
         CRON_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False))
@@ -109,7 +112,7 @@ def delete_cron_job(job_id):
 
 def get_sessions():
     try:
-        data = json.loads(SESSIONS_FILE.read_text())
+        data = json.loads(SESSIONS_FILE.read_text(encoding="utf-8"))
         sessions = []
         for key, val in data.items():
             updated = val.get("updatedAt", 0)
@@ -167,7 +170,7 @@ def toggle_skill(name, enabled):
 def get_chat_sessions():
     """Lấy danh sách sessions có tin nhắn"""
     try:
-        data = json.loads(SESSIONS_FILE.read_text())
+        data = json.loads(SESSIONS_FILE.read_text(encoding="utf-8"))
         result = []
         for key, val in data.items():
             sid = val.get("sessionId", "")
@@ -180,7 +183,7 @@ def get_chat_sessions():
             if jsonl.exists():
                 file_size = jsonl.stat().st_size
                 try:
-                    with open(jsonl) as f:
+                    with open(jsonl, encoding="utf-8", errors="replace") as f:
                         for line in f:
                             try:
                                 d = json.loads(line)
@@ -352,55 +355,153 @@ def get_diary_files():
     return files[:30]  # tối đa 30 ngày
 
 
+# ===== HTTP Proxy Management (file-based) =====
+def read_proxies():
+    try:
+        if PROXIES_FILE.exists():
+            return json.loads(PROXIES_FILE.read_text(encoding="utf-8"))
+    except: pass
+    return []
+
+def save_proxies(proxies):
+    try:
+        PROXIES_FILE.parent.mkdir(parents=True, exist_ok=True)
+        PROXIES_FILE.write_text(json.dumps(proxies, indent=2, ensure_ascii=False), encoding="utf-8")
+        return {"success": True}
+    except Exception as e:
+        return {"error": str(e)}
+
+def add_proxies(lines):
+    proxies = read_proxies()
+    added = 0
+    for line in lines:
+        parts = line.strip().split(":")
+        if len(parts) >= 2:
+            p = {"id": str(uuid.uuid4())[:8], "host": parts[0], "port": parts[1],
+                 "username": parts[2] if len(parts) > 2 else "",
+                 "password": parts[3] if len(parts) > 3 else "",
+                 "active": True, "addedAt": datetime.now().isoformat()}
+            proxies.append(p)
+            added += 1
+    save_proxies(proxies)
+    return {"added": added, "total": len(proxies)}
+
+def delete_proxy(proxy_id):
+    proxies = [p for p in read_proxies() if p.get("id") != proxy_id]
+    save_proxies(proxies)
+    return {"success": True}
+
+def toggle_proxy(proxy_id, active):
+    proxies = read_proxies()
+    for p in proxies:
+        if p.get("id") == proxy_id:
+            p["active"] = active
+    save_proxies(proxies)
+    return {"success": True}
+
+# ===== Auth Profiles (API Keys) =====
+def get_auth_keys():
+    try:
+        if AUTH_PROFILES.exists():
+            data = json.loads(AUTH_PROFILES.read_text(encoding="utf-8"))
+            profiles = data.get("profiles", {})
+            stats = data.get("usageStats", {})
+            keys = []
+            for pid, p in profiles.items():
+                s = stats.get(pid, {})
+                keys.append({"id": pid, "provider": p.get("provider",""),
+                    "key": p.get("key",""), "masked": p.get("key","")[:12]+"...",
+                    "stats": s})
+            return keys
+    except: pass
+    return []
+
 def get_proxy_detail():
     """Lấy chi tiết proxy và cấu hình keys"""
-    try:
-        r = subprocess.run(["curl","-s","--max-time","2","http://127.0.0.1:3099/status"],
-            capture_output=True, text=True, timeout=3)
-        cfg = read_config()
-        provider = cfg.get("models",{}).get("providers",{}).get("myprovider",{})
-        api_key = provider.get("apiKey","")
-        if r.returncode == 0 and r.stdout:
-            data = json.loads(r.stdout)
-            return {
-                "online": True,
-                "host": data.get("host",""),
-                "totalKeys": data.get("totalKeys",0),
-                "nextKeyIndex": data.get("nextKeyIndex",0),
-                "currentApiKeyPreview": api_key[:12]+"..." if api_key else "N/A",
-                "primaryModel": cfg.get("agents",{}).get("defaults",{}).get("model",{}).get("primary","N/A")
-            }
-    except: pass
-    return {"online": False}
-
-
+    cfg = read_config()
+    proxies = read_proxies()
+    keys = get_auth_keys()
+    active_proxies = [p for p in proxies if p.get("active")]
+    return {
+        "online": len(active_proxies) > 0,
+        "totalProxies": len(proxies),
+        "activeProxies": len(active_proxies),
+        "totalKeys": len(keys),
+        "primaryModel": cfg.get("agents",{}).get("defaults",{}).get("model",{}).get("primary","N/A")
+    }
 
 def get_proxy_status():
-    try:
-        r = subprocess.run(["curl","-s","--max-time","2","http://127.0.0.1:3099/status"],
-            capture_output=True, text=True, timeout=3)
-        if r.returncode == 0 and r.stdout:
-            return {"online": True, "data": json.loads(r.stdout)}
-    except: pass
-    return {"online": False}
+    proxies = read_proxies()
+    active = [p for p in proxies if p.get("active")]
+    return {"online": len(active) > 0, "total": len(proxies), "active": len(active)}
 
 def get_openclaw_status():
     cfg = read_config()
     port = cfg.get("gateway", {}).get("port", 18789)
-    token = cfg.get("gateway", {}).get("auth", {}).get("token", "")
     try:
-        r = subprocess.run(["curl","-s","--max-time","2","-H",f"Authorization: Bearer {token}",
-            f"http://127.0.0.1:{port}/status"], capture_output=True, text=True, timeout=3)
-        if r.returncode == 0:
-            return {"online": True}
-    except: pass
-    return {"online": False}
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(2)
+        s.connect(("127.0.0.1", port))
+        s.close()
+        return {"online": True}
+    except:
+        return {"online": False}
 
 def kill_openclaw_browser():
     try:
-        subprocess.run(["pkill", "-f", "Google Chrome.*openclaw/user-data"], check=False, capture_output=True)
-        subprocess.run(["pkill", "-f", "openclaw-gateway"], check=False, capture_output=True)
+        if os.name == 'nt':  # Windows
+            subprocess.run(["taskkill", "/F", "/IM", "chrome.exe"], check=False, capture_output=True)
+            subprocess.run(["taskkill", "/F", "/IM", "openclaw.exe"], check=False, capture_output=True)
+        else:  # Linux/Mac
+            subprocess.run(["pkill", "-f", "Google Chrome.*openclaw/user-data"], check=False, capture_output=True)
+            subprocess.run(["pkill", "-f", "openclaw-gateway"], check=False, capture_output=True)
         return {"success": True, "message": "Đã chặn hoàn toàn tiến trình OpenClaw."}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+def _load_openclaw_env():
+    """Load env vars from .openclaw/.env file"""
+    env = os.environ.copy()
+    env_file = OPENCLAW_DIR / ".env"
+    if env_file.exists():
+        try:
+            for line in env_file.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key, _, val = line.partition("=")
+                    env[key.strip()] = val.strip()
+        except: pass
+    return env
+
+def start_openclaw():
+    """Khởi chạy OpenClaw Gateway"""
+    try:
+        # Check if already running
+        status = get_openclaw_status()
+        if status.get("online"):
+            return {"success": True, "message": "OpenClaw đang chạy rồi!"}
+        
+        cfg = read_config()
+        port = cfg.get("gateway", {}).get("port", 18789)
+        
+        # Tìm đường dẫn openclaw
+        openclaw_path = OPENCLAW_CMD if os.path.isfile(OPENCLAW_CMD) else shutil.which("openclaw") or "openclaw"
+        
+        # Load env vars từ .openclaw/.env
+        env = _load_openclaw_env()
+        
+        if os.name == 'nt':  # Windows
+            subprocess.Popen(
+                f'start "OpenClaw Gateway" cmd /c "\"{openclaw_path}\" gateway run --port {port} --verbose"',
+                shell=True, env=env
+            )
+        else:  # Linux/Mac
+            subprocess.Popen(
+                [openclaw_path, "gateway", "run", "--port", str(port), "--verbose"],
+                start_new_session=True, env=env,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+        return {"success": True, "message": f"Đang khởi chạy OpenClaw Gateway trên port {port}..."}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
@@ -473,6 +574,8 @@ class Handler(BaseHTTPRequestHandler):
             "/api/cron/runs": lambda: self.send_json(get_cron_run_history(params.get("id",[""])[0])),
             "/api/diary": lambda: self.send_json(get_diary_files()),
             "/api/proxy/detail": lambda: self.send_json(get_proxy_detail()),
+            "/api/proxies": lambda: self.send_json({"proxies": read_proxies()}),
+            "/api/keys": lambda: self.send_json({"keys": get_auth_keys()}),
             "/api/status": lambda: self.send_json({
                 "proxy": get_proxy_status(),
                 "openclaw": get_openclaw_status(),
@@ -529,6 +632,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Không thể ghi file config"}, 500)
         elif path == "/api/kill-browser":
             self.send_json(kill_openclaw_browser())
+        elif path == "/api/start-openclaw":
+            self.send_json(start_openclaw())
+        elif path == "/api/proxies/add":
+            lines = data.get("proxies", [])
+            self.send_json(add_proxies(lines))
+        elif path == "/api/proxies/delete":
+            self.send_json(delete_proxy(data.get("id", "")))
+        elif path == "/api/proxies/toggle":
+            self.send_json(toggle_proxy(data.get("id", ""), data.get("active", True)))
         else:
             self.send_json({"error": "Không tìm thấy endpoint"}, 404)
 
@@ -541,12 +653,22 @@ if __name__ == "__main__":
     finally: s.close()
 
     print("\n" + "="*50)
-    print("  🦞 OpenClaw Admin Panel")
+    print("  OpenClaw Admin Panel")
     print("="*50)
-    print(f"  ✅ Đang chạy tại local: http://localhost:{PORT}")
-    print(f"  📱 Truy cập từ LAN/Wifi: http://{local_ip}:{PORT}")
-    print(f"  ⛔ Nhấn Ctrl+C để dừng")
+    print(f"  Local: http://localhost:{PORT}")
+    print(f"  LAN:   http://{local_ip}:{PORT}")
+    print("="*50)
+
+    # Start MySQL auto-sync
+    try:
+        from sync_mysql import auto_sync, full_sync
+        full_sync()  # Initial sync
+        auto_sync(interval=60)  # Then every 60s
+        print("  [OK] MySQL auto-sync started (every 60s)")
+    except Exception as e:
+        print(f"  [WARN] MySQL sync unavailable: {e}")
+
     print("="*50 + "\n")
     server = HTTPServer(("0.0.0.0", PORT), Handler)
     try: server.serve_forever()
-    except KeyboardInterrupt: print("\n✅ Đã dừng server.")
+    except KeyboardInterrupt: print("\nServer stopped.")

@@ -1,523 +1,2309 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OpenClaw Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0d0f14;--bg2:#141720;--bg3:#1a1f2e;--card:#1e2235;--card2:#252a3d;--border:#2a3050;--accent:#6c63ff;--accent2:#4f46e5;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;--blue:#3b82f6;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
-.sidebar{width:230px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
-.logo{padding:20px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
-.logo-text{font-size:17px;font-weight:700;background:linear-gradient(135deg,#6c63ff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.logo-sub{font-size:10px;color:var(--text3);margin-top:1px}
-nav{flex:1;padding:4px 8px;overflow-y:auto}
-.nav-section{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:10px 8px 4px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;cursor:pointer;transition:all .2s;color:var(--text2);font-size:13px;font-weight:500;border:none;background:none;width:100%;text-align:left}
-.nav-item:hover{background:var(--bg3);color:var(--text)}
-.nav-item.active{background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(79,70,229,.1));color:#a78bfa;border:1px solid rgba(108,99,255,.25)}
-.nav-item .icon{font-size:16px;width:22px;text-align:center}
-.sidebar-footer{padding:14px;border-top:1px solid var(--border)}
-.status-badge{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;background:var(--bg3)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.main{margin-left:230px;flex:1;padding:24px;min-height:100vh}
-.page{display:none}
-.page.active{display:block;animation:fadeIn .25s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.page-header{margin-bottom:24px}
-.page-title{font-size:22px;font-weight:700;margin-bottom:4px}
-.page-sub{color:var(--text2);font-size:13px}
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;transition:all .2s;cursor:default}
-.card:hover{border-color:rgba(108,99,255,.4);transform:translateY(-2px)}
-.card-icon{font-size:24px;margin-bottom:10px}
-.card-label{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
-.card-value{font-size:20px;font-weight:700;margin-bottom:3px;line-height:1.3}
-.card-desc{font-size:11px;color:var(--text2)}
-.section{background:var(--card);border:1px solid var(--border);border-radius:13px;margin-bottom:18px}
-.section-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.section-title{font-size:14px;font-weight:600}
-.section-body{padding:20px}
-.table{width:100%;border-collapse:collapse}
-.table th{text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:9px 12px;border-bottom:1px solid var(--border)}
-.table td{padding:11px 12px;border-bottom:1px solid rgba(42,48,80,.5);font-size:13px;vertical-align:middle}
-.table tr:last-child td{border-bottom:none}
-.table tr:hover td{background:rgba(255,255,255,.02)}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
-.badge-green{background:rgba(34,197,94,.15);color:var(--green)}
-.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
-.badge-purple{background:rgba(108,99,255,.15);color:#a78bfa}
-.badge-yellow{background:rgba(245,158,11,.15);color:var(--yellow)}
-.badge-blue{background:rgba(59,130,246,.15);color:var(--blue)}
-.badge-gray{background:rgba(100,116,139,.15);color:var(--text3)}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;border:none;font-family:'Inter',sans-serif}
-.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
-.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
-.btn-danger{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
-.btn-danger:hover{background:rgba(239,68,68,.22)}
-.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
-.btn-ghost:hover{color:var(--text);border-color:rgba(108,99,255,.4)}
-.btn-success{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.25)}
-.btn-success:hover{background:rgba(34,197,94,.22)}
-.btn-sm{padding:4px 10px;font-size:11px}
-.form-group{margin-bottom:16px}
-.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px}
-.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;transition:border .2s;outline:none}
-.form-input:focus{border-color:var(--accent)}
-.form-input::placeholder{color:var(--text3)}
-textarea.form-input{resize:vertical;min-height:100px;line-height:1.6}
-.toggle{position:relative;display:inline-block;width:40px;height:22px;flex-shrink:0}
-.toggle input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;inset:0;background:var(--bg3);border-radius:22px;transition:.2s;border:1px solid var(--border)}
-.slider:before{content:"";position:absolute;height:16px;width:16px;left:2px;bottom:2px;background:var(--text3);border-radius:50%;transition:.2s}
-input:checked+.slider{background:var(--accent)}
-input:checked+.slider:before{transform:translateX(18px);background:#fff}
-.alert{padding:11px 14px;border-radius:9px;font-size:12px;margin-bottom:14px;display:flex;align-items:flex-start;gap:9px;line-height:1.5}
-.alert-info{background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);color:#a78bfa}
-.alert-success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green)}
-.alert-warning{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--yellow)}
-.status-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(42,48,80,.5)}
-.status-row:last-child{border-bottom:none}
-.status-label{font-size:13px;font-weight:500}
-.provider-card{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:16px;margin-bottom:12px}
-.provider-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.provider-name{font-size:14px;font-weight:700}
-.provider-field{margin-bottom:9px}
-.provider-field-label{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;margin-bottom:3px}
-.memory-file{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(42,48,80,.5);cursor:pointer;transition:all .2s;border-radius:8px}
-.memory-file:last-child{border-bottom:none}
-.memory-file:hover{background:rgba(108,99,255,.06);padding:12px 10px;margin:0 -10px}
-.memory-file-icon{font-size:20px;width:32px;text-align:center;flex-shrink:0}
-.memory-file-info{flex:1;min-width:0}
-.memory-file-name{font-size:13px;font-weight:600;margin-bottom:2px}
-.memory-file-meta{font-size:11px;color:var(--text3)}
-.memory-file-preview{font-size:11px;color:var(--text2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cron-item{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:16px;margin-bottom:10px;transition:border .2s}
-.cron-item:hover{border-color:rgba(108,99,255,.3)}
-.cron-item.disabled{opacity:.55}
-.cron-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
-.cron-name{font-size:14px;font-weight:600;line-height:1.3}
-.cron-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--text3);margin-top:8px}
-.cron-meta span{display:flex;align-items:center;gap:3px}
-.session-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(42,48,80,.5)}
-.session-row:last-child{border-bottom:none}
-.session-icon{font-size:18px;width:28px;text-align:center}
-.session-info{flex:1;min-width:0}
-.session-name{font-size:13px;font-weight:600}
-.session-meta{font-size:11px;color:var(--text3);margin-top:2px}
-.skill-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(42,48,80,.5)}
-.skill-item:last-child{border-bottom:none}
-.skill-info{flex:1}
-.skill-name{font-size:13px;font-weight:600;margin-bottom:2px}
-.skill-desc{font-size:11px;color:var(--text2)}
-.log-content{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:monospace;font-size:11px;line-height:1.6;max-height:350px;overflow-y:auto;color:var(--text2);white-space:pre-wrap;word-break:break-all}
-/* DIARY */
-.diary-day-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;transition:all .2s}
-.diary-day-header{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
-.diary-day-header:hover{background:rgba(108,99,255,.07)}
-.diary-weekday{font-size:12px;font-weight:700;color:#a78bfa;min-width:60px}
-.diary-date{font-size:13px;font-weight:600;flex:1}
-.diary-meta{font-size:11px;color:var(--text3)}
-.diary-chevron{font-size:14px;color:var(--text3);transition:transform .2s}
-.diary-chevron.open{transform:rotate(90deg)}
-.diary-body{display:none;padding:0 18px 18px;font-size:13px;line-height:1.7;color:var(--text2);white-space:pre-wrap;border-top:1px solid var(--border);padding-top:14px;margin-top:0;max-height:500px;overflow-y:auto}
-.diary-body.open{display:block}
-/* PROXY DETAIL */
-.proxy-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.proxy-stat{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px}
-.proxy-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.proxy-stat-value{font-size:14px;font-weight:700;font-family:monospace}
-/* CRON RUNS */
-.run-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
-.run-item:last-child{border-bottom:none}
-.run-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
-.run-dot.ok{background:#22c55e}
-.run-dot.error{background:#ef4444}
-.run-dot.unknown{background:#6b7280}
-.run-info{flex:1;min-width:0}
-.run-ts{font-size:11px;color:var(--text3);margin-bottom:3px}
-.run-summary{font-size:12px;color:var(--text2);line-height:1.5;word-break:break-word}
-.run-duration{font-size:10px;color:var(--text3);margin-top:3px}
-/* CHAT */
-.chat-session-card{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px}
-.chat-session-card:hover{border-color:rgba(108,99,255,.4);background:rgba(108,99,255,.07)}
-.chat-session-icon{font-size:22px;width:36px;text-align:center;flex-shrink:0}
-.chat-session-info{flex:1;min-width:0}
-.chat-session-name{font-size:14px;font-weight:600;margin-bottom:3px}
-.chat-session-meta{font-size:11px;color:var(--text3)}
-.chat-bubble-wrap{display:flex;margin-bottom:14px;gap:10px;align-items:flex-start}
-.chat-bubble-wrap.user{flex-direction:row-reverse}
-.chat-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
-.avatar-user{background:rgba(108,99,255,.25)}
-.avatar-ai{background:rgba(34,197,94,.15)}
-.chat-bubble{max-width:72%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
-.bubble-user{background:rgba(108,99,255,.18);border:1px solid rgba(108,99,255,.25);border-top-right-radius:3px}
-.bubble-ai{background:var(--card2);border:1px solid var(--border);border-top-left-radius:3px}
-.bubble-tool{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:var(--yellow);font-size:11px;font-family:monospace}
-.chat-ts{font-size:10px;color:var(--text3);margin-top:4px;text-align:right}
-.chat-view{max-height:70vh;overflow-y:auto;padding:8px 0;scroll-behavior:smooth}
-/* PROFILE */
-.profile-tab-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-.profile-tab{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text2);transition:all .2s}
-.profile-tab.active{background:linear-gradient(135deg,rgba(108,99,255,.25),rgba(79,70,229,.15));color:#a78bfa;border-color:rgba(108,99,255,.4)}
-.profile-hint{font-size:11px;color:var(--text3);margin-top:6px;line-height:1.5}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;align-items:center;justify-content:center;padding:20px}
-.modal-overlay.show{display:flex;animation:fadeIn .2s ease}
-.modal{background:var(--card);border:1px solid var(--border);border-radius:15px;width:100%;max-width:680px;max-height:90vh;display:flex;flex-direction:column}
-.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.modal-title{font-size:15px;font-weight:700}
-.modal-body{padding:22px;overflow-y:auto;flex:1}
-.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
-.close-btn{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;padding:2px 4px}
-#notification{position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:7px}
-.notif{padding:10px 16px;border-radius:9px;font-size:12px;font-weight:500;animation:slideIn .3s ease;display:flex;align-items:center;gap:7px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
-.notif-success{background:#162316;border:1px solid var(--green);color:var(--green)}
-.notif-error{background:#231616;border:1px solid var(--red);color:var(--red)}
-@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
-.divider{height:1px;background:var(--border);margin:4px 0}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenClaw Admin</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════════════════════
+   ANTIGRAVITY DESIGN SYSTEM — Inspired by antigravity.google
+   ══════════════════════════════════════════════════════════ */
+
+    /* ── Core Variables ── */
+    :root {
+      --bg: #f8f9fa;
+      --bg2: #ffffff;
+      --bg3: #f1f3f5;
+      --card: #ffffff;
+      --card2: #f8f9fa;
+      --border: #e1e5ea;
+      --border-hover: #c4cad2;
+      --accent: #1a73e8;
+      --accent2: #174ea6;
+      --green: #34a853;
+      --red: #ea4335;
+      --yellow: #f9ab00;
+      --blue: #4285f4;
+      --text: #1f1f1f;
+      --text2: #5f6368;
+      --text3: #9aa0a6;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.1);
+      --shadow-glow: 0 0 0 3px rgba(66, 133, 244, 0.15);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-pill: 100px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Reset ── */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ═══════════════════════════════════
+   SIDEBAR
+   ═══════════════════════════════════ */
+    .sidebar {
+      width: 260px;
+      min-height: 100vh;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      overflow-y: auto;
+      box-shadow: 1px 0 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .logo {
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-icon {
+      font-size: 28px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #4285f4, #ea4335, #fbbc04, #34a853);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    nav {
+      flex: 1;
+      padding: 8px 12px;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 16px 10px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg3);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: #e8f0fe;
+      color: var(--accent);
+      font-weight: 600;
+      border: none;
+    }
+
+    .nav-item .icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg3);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(52, 168, 83, 0.4);
+      }
+
+      50% {
+        opacity: 0.7;
+        box-shadow: 0 0 0 6px rgba(52, 168, 83, 0);
+      }
+    }
+
+    /* ═══════════════════════════════════
+   MAIN CONTENT
+   ═══════════════════════════════════ */
+    .main {
+      margin-left: 260px;
+      flex: 1;
+      padding: 32px 36px;
+      min-height: 100vh;
+      max-width: 1200px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .page-sub {
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    /* ═══════════════════════════════════
+   CARDS
+   ═══════════════════════════════════ */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      transition: var(--transition);
+      cursor: default;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc04, #34a853);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--bg3);
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--text3);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    /* ═══════════════════════════════════
+   SECTIONS
+   ═══════════════════════════════════ */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg3);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .section-body {
+      padding: 24px;
+    }
+
+    /* ── Table ── */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table tr:hover td {
+      background: rgba(66, 133, 244, 0.03);
+    }
+
+    /* ═══════════════════════════════════
+   BADGES
+   ═══════════════════════════════════ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .badge-red {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .badge-purple {
+      background: #e8eaf6;
+      color: #5c6bc0;
+    }
+
+    .badge-yellow {
+      background: #fef7e0;
+      color: #b06000;
+    }
+
+    .badge-blue {
+      background: #e8f0fe;
+      color: #1967d2;
+    }
+
+    .badge-gray {
+      background: #f1f3f5;
+      color: var(--text3);
+    }
+
+    /* ═══════════════════════════════════
+   BUTTONS — Pill-shaped Antigravity style
+   ═══════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      font-family: 'Google Sans', 'Inter', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary {
+      background: #1a1a1a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary:hover {
+      background: #333;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-danger {
+      background: #fce8e6;
+      color: var(--red);
+      border: 1px solid #f5c6c2;
+    }
+
+    .btn-danger:hover {
+      background: #f8d7d4;
+      border-color: var(--red);
+    }
+
+    .btn-ghost {
+      background: var(--bg2);
+      color: var(--text2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: var(--bg3);
+    }
+
+    .btn-success {
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #b7dfbf;
+    }
+
+    .btn-success:hover {
+      background: #ceead6;
+      border-color: var(--green);
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+
+    /* ═══════════════════════════════════
+   FORMS
+   ═══════════════════════════════════ */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Google Sans', 'Inter', sans-serif;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .form-input::placeholder {
+      color: var(--text3);
+    }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.6;
+    }
+
+    /* ── Toggle Switch ── */
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #dadce0;
+      border-radius: 24px;
+      transition: 0.3s;
+      border: none;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.3s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked+.slider {
+      background: var(--accent);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(20px);
+    }
+
+    /* ═══════════════════════════════════
+   ALERTS
+   ═══════════════════════════════════ */
+    .alert {
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.6;
+    }
+
+    .alert-info {
+      background: #e8f0fe;
+      border: 1px solid #c5d8f8;
+      color: #1967d2;
+    }
+
+    .alert-success {
+      background: #e6f4ea;
+      border: 1px solid #b7dfbf;
+      color: #137333;
+    }
+
+    .alert-warning {
+      background: #fef7e0;
+      border: 1px solid #fde293;
+      color: #b06000;
+    }
+
+    /* ═══════════════════════════════════
+   STATUS ROWS
+   ═══════════════════════════════════ */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-row:last-child {
+      border-bottom: none;
+    }
+
+    .status-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ═══════════════════════════════════
+   PROVIDER CARDS
+   ═══════════════════════════════════ */
+    .provider-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 14px;
+      transition: var(--transition);
+    }
+
+    .provider-card:hover {
+      box-shadow: var(--shadow-sm);
+    }
+
+    .provider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .provider-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .provider-field {
+      margin-bottom: 12px;
+    }
+
+    .provider-field-label {
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* ═══════════════════════════════════
+   MEMORY FILES
+   ═══════════════════════════════════ */
+    .memory-file {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+      border-radius: var(--radius-sm);
+    }
+
+    .memory-file:last-child {
+      border-bottom: none;
+    }
+
+    .memory-file:hover {
+      background: #e8f0fe;
+      padding: 14px 12px;
+      margin: 0 -4px;
+    }
+
+    .memory-file-icon {
+      font-size: 22px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: var(--bg3);
+      flex-shrink: 0;
+    }
+
+    .memory-file-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .memory-file-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+
+    .memory-file-meta {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    .memory-file-preview {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ═══════════════════════════════════
+   CRON ITEMS
+   ═══════════════════════════════════ */
+    .cron-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 12px;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cron-item:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .cron-item.disabled {
+      opacity: 0.5;
+    }
+
+    .cron-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cron-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .cron-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 10px;
+    }
+
+    .cron-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ═══════════════════════════════════
+   SESSIONS
+   ═══════════════════════════════════ */
+    .session-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .session-row:last-child {
+      border-bottom: none;
+    }
+
+    .session-icon {
+      font-size: 20px;
+      width: 32px;
+      text-align: center;
+    }
+
+    .session-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .session-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .session-meta {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 3px;
+    }
+
+    /* ═══════════════════════════════════
+   SKILLS
+   ═══════════════════════════════════ */
+    .skill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .skill-item:last-child {
+      border-bottom: none;
+    }
+
+    .skill-info {
+      flex: 1;
+    }
+
+    .skill-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+
+    .skill-desc {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.4;
+    }
+
+    /* ═══════════════════════════════════
+   LOG CONTENT
+   ═══════════════════════════════════ */
+    .log-content {
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: 'Google Sans Mono', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      max-height: 350px;
+      overflow-y: auto;
+      color: var(--text2);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* ═══════════════════════════════════
+   DIARY
+   ═══════════════════════════════════ */
+    .diary-day-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .diary-day-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .diary-day-header:hover {
+      background: rgba(66, 133, 244, 0.05);
+    }
+
+    .diary-weekday {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 60px;
+    }
+
+    .diary-date {
+      font-size: 14px;
+      font-weight: 600;
+      flex: 1;
+      color: var(--text);
+    }
+
+    .diary-meta {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    .diary-chevron {
+      font-size: 16px;
+      color: var(--text3);
+      transition: transform 0.3s;
+    }
+
+    .diary-chevron.open {
+      transform: rotate(90deg);
+    }
+
+    .diary-body {
+      display: none;
+      padding: 0 20px 20px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text2);
+      white-space: pre-wrap;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .diary-body.open {
+      display: block;
+    }
+
+    /* ═══════════════════════════════════
+   PROXY DETAIL
+   ═══════════════════════════════════ */
+    .proxy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .proxy-stat {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .proxy-stat-label {
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .proxy-stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Google Sans Mono', monospace;
+      color: var(--text);
+    }
+
+    /* ═══════════════════════════════════
+   CRON RUNS
+   ═══════════════════════════════════ */
+    .run-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .run-item:last-child {
+      border-bottom: none;
+    }
+
+    .run-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .run-dot.ok {
+      background: var(--green);
+    }
+
+    .run-dot.error {
+      background: var(--red);
+    }
+
+    .run-dot.unknown {
+      background: #9aa0a6;
+    }
+
+    .run-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .run-ts {
+      font-size: 12px;
+      color: var(--text3);
+      margin-bottom: 4px;
+    }
+
+    .run-summary {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .run-duration {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+
+    /* ═══════════════════════════════════
+   CHAT
+   ═══════════════════════════════════ */
+    .chat-session-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-session-card:hover {
+      border-color: var(--accent);
+      background: #e8f0fe;
+      box-shadow: var(--shadow-md);
+    }
+
+    .chat-session-icon {
+      font-size: 24px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: var(--bg3);
+      flex-shrink: 0;
+    }
+
+    .chat-session-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-session-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .chat-session-meta {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    .chat-bubble-wrap {
+      display: flex;
+      margin-bottom: 16px;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .chat-bubble-wrap.user {
+      flex-direction: row-reverse;
+    }
+
+    .chat-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .avatar-user {
+      background: #e8f0fe;
+    }
+
+    .avatar-ai {
+      background: #e6f4ea;
+    }
+
+    .chat-bubble {
+      max-width: 72%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .bubble-user {
+      background: #e8f0fe;
+      border: 1px solid #c5d8f8;
+      border-top-right-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble-ai {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble-tool {
+      background: #fef7e0;
+      border: 1px solid #fde293;
+      color: #b06000;
+      font-size: 12px;
+      font-family: 'Google Sans Mono', monospace;
+    }
+
+    .chat-ts {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .chat-view {
+      max-height: 70vh;
+      overflow-y: auto;
+      padding: 10px 0;
+      scroll-behavior: smooth;
+    }
+
+    /* ═══════════════════════════════════
+   PROFILE
+   ═══════════════════════════════════ */
+    .profile-tab-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .profile-tab {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      color: var(--text2);
+      transition: var(--transition);
+    }
+
+    .profile-tab:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .profile-tab.active {
+      background: #e8f0fe;
+      color: var(--accent);
+      border-color: #c5d8f8;
+    }
+
+    .profile-hint {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════════
+   MODALS — Antigravity-style rounded overlay
+   ═══════════════════════════════════ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 28px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 16px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg3);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text3);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .close-btn:hover {
+      background: var(--bg3);
+      color: var(--text);
+    }
+
+    /* ═══════════════════════════════════
+   NOTIFICATIONS
+   ═══════════════════════════════════ */
+    #notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notif {
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(12px);
+    }
+
+    .notif-success {
+      background: #ffffff;
+      border: 1px solid #b7dfbf;
+      color: #137333;
+    }
+
+    .notif-error {
+      background: #ffffff;
+      border: 1px solid #f5c6c2;
+      color: #c5221f;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    /* ═══════════════════════════════════
+   SCROLLBAR — Antigravity minimal style
+   ═══════════════════════════════════ */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #dadce0;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #bdc1c6;
+    }
+
+    /* ═══════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════ */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 220px;
+      }
+
+      .main {
+        margin-left: 220px;
+        padding: 20px;
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+    }
+
+    /* ═══════════════════════════════════
+       MATERIAL SYMBOLS — Clean icon system
+       ═══════════════════════════════════ */
+    .mi {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga';
+      font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .mi-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .mi-sm {
+      font-size: 18px;
+    }
+
+    .mi-xs {
+      font-size: 16px;
+    }
+
+    .mi-lg {
+      font-size: 24px;
+    }
+
+    .nav-item .mi {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════════
+       DARK MODE
+       ═══════════════════════════════════ */
+    [data-theme="dark"] {
+      --bg: #111318;
+      --bg2: #1a1d24;
+      --bg3: #22262f;
+      --card: #1e2128;
+      --card2: #262a33;
+      --border: #2e333d;
+      --border-hover: #3d4350;
+      --accent: #8ab4f8;
+      --accent2: #669df6;
+      --green: #81c995;
+      --red: #f28b82;
+      --yellow: #fdd663;
+      --blue: #8ab4f8;
+      --text: #e8eaed;
+      --text2: #9aa0a6;
+      --text3: #5f6368;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 0 3px rgba(138, 180, 248, 0.2);
+    }
+
+    [data-theme="dark"] .badge-green {
+      background: rgba(129, 201, 149, 0.15);
+      color: #81c995;
+    }
+
+    [data-theme="dark"] .badge-red {
+      background: rgba(242, 139, 130, 0.15);
+      color: #f28b82;
+    }
+
+    [data-theme="dark"] .badge-purple {
+      background: rgba(174, 147, 248, 0.15);
+      color: #ae93f8;
+    }
+
+    [data-theme="dark"] .badge-yellow {
+      background: rgba(253, 214, 99, 0.15);
+      color: #fdd663;
+    }
+
+    [data-theme="dark"] .badge-blue {
+      background: rgba(138, 180, 248, 0.15);
+      color: #8ab4f8;
+    }
+
+    [data-theme="dark"] .badge-gray {
+      background: rgba(95, 99, 104, 0.2);
+      color: #9aa0a6;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      background: #8ab4f8;
+      color: #1a1d24;
+    }
+
+    [data-theme="dark"] .btn-primary:hover {
+      background: #aecbfa;
+    }
+
+    [data-theme="dark"] .btn-danger {
+      background: rgba(242, 139, 130, 0.15);
+      color: #f28b82;
+      border-color: rgba(242, 139, 130, 0.3);
+    }
+
+    [data-theme="dark"] .btn-success {
+      background: rgba(129, 201, 149, 0.15);
+      color: #81c995;
+      border-color: rgba(129, 201, 149, 0.3);
+    }
+
+    [data-theme="dark"] .btn-ghost {
+      background: var(--bg3);
+      border-color: var(--border);
+    }
+
+    [data-theme="dark"] .alert-info {
+      background: rgba(138, 180, 248, 0.1);
+      border-color: rgba(138, 180, 248, 0.25);
+      color: #8ab4f8;
+    }
+
+    [data-theme="dark"] .alert-success {
+      background: rgba(129, 201, 149, 0.1);
+      border-color: rgba(129, 201, 149, 0.25);
+      color: #81c995;
+    }
+
+    [data-theme="dark"] .alert-warning {
+      background: rgba(253, 214, 99, 0.1);
+      border-color: rgba(253, 214, 99, 0.25);
+      color: #fdd663;
+    }
+
+    [data-theme="dark"] .nav-item.active {
+      background: rgba(138, 180, 248, 0.15);
+      color: var(--accent);
+    }
+
+    [data-theme="dark"] .profile-tab.active {
+      background: rgba(138, 180, 248, 0.15);
+      color: var(--accent);
+      border-color: rgba(138, 180, 248, 0.3);
+    }
+
+    [data-theme="dark"] .chat-session-card:hover {
+      background: rgba(138, 180, 248, 0.08);
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .memory-file:hover {
+      background: rgba(138, 180, 248, 0.08);
+    }
+
+    [data-theme="dark"] .card::before {
+      background: linear-gradient(90deg, #8ab4f8, #f28b82, #fdd663, #81c995);
+    }
+
+    [data-theme="dark"] .notif-success {
+      background: var(--card);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    [data-theme="dark"] .notif-error {
+      background: var(--card);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    [data-theme="dark"] ::-webkit-scrollbar-thumb {
+      background: #3d4350;
+    }
+
+    [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+      background: #4d5260;
+    }
+
+    /* ═══════════════════════════════════
+       SIDEBAR COLLAPSE
+       ═══════════════════════════════════ */
+    .sidebar-toggle-btn {
+      position: absolute;
+      top: 26px;
+      right: -14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 101;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      color: var(--text2);
+    }
+
+    .sidebar-toggle-btn:hover {
+      background: var(--bg3);
+      color: var(--text);
+    }
+
+    .sidebar-toggle-btn .mi {
+      font-size: 16px;
+      transition: transform 0.3s;
+    }
+
+    body.sidebar-collapsed .sidebar {
+      width: 68px;
+    }
+
+    body.sidebar-collapsed .sidebar .logo-text,
+    body.sidebar-collapsed .sidebar .logo-sub,
+    body.sidebar-collapsed .sidebar .nav-section,
+    body.sidebar-collapsed .sidebar .nav-item span:not(.mi),
+    body.sidebar-collapsed .sidebar .sidebar-footer>div:first-child,
+    body.sidebar-collapsed .sidebar #sidebarStatus {
+      display: none;
+    }
+
+    body.sidebar-collapsed .sidebar .nav-item {
+      justify-content: center;
+      padding: 10px;
+      border-radius: 12px;
+    }
+
+    body.sidebar-collapsed .sidebar .nav-item .mi {
+      margin: 0;
+    }
+
+    body.sidebar-collapsed .sidebar .logo {
+      justify-content: center;
+      padding: 24px 10px;
+    }
+
+    body.sidebar-collapsed .sidebar .logo>div:not(.logo-icon) {
+      display: none;
+    }
+
+    body.sidebar-collapsed .main {
+      margin-left: 68px;
+    }
+
+    body.sidebar-collapsed .sidebar-toggle-btn .mi {
+      transform: rotate(180deg);
+    }
+
+    /* ═══════════════════════════════════
+       HEADER BAR
+       ═══════════════════════════════════ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 0;
+    }
+
+    .topbar-clock {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topbar-clock .mi {
+      font-size: 18px;
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      color: var(--text2);
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg3);
+      color: var(--text);
+    }
+
+    .theme-toggle .mi {
+      font-size: 20px;
+    }
+
+    /* ═══════════════════════════════════
+       LOADING SKELETON
+       ═══════════════════════════════════ */
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg3) 25%, var(--bg) 50%, var(--bg3) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+      height: 16px;
+      margin-bottom: 8px;
+    }
+
+    /* ═══════════════════════════════════
+       KEYBOARD SHORTCUT HINT
+       ═══════════════════════════════════ */
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text3);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: 'Google Sans', sans-serif;
+      line-height: 1.4;
+      min-width: 20px;
+      margin-left: auto;
+    }
+
+    /* ═══════════════════════════════════
+       TOOLTIP
+       ═══════════════════════════════════ */
+    [data-tooltip] {
+      position: relative;
+    }
+
+    [data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: calc(100% + 8px);
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 6px 12px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+      white-space: nowrap;
+      z-index: 1000;
+      pointer-events: none;
+      animation: fadeIn 0.15s ease;
+    }
+
+    /* ═══════════════════════════════════
+       PAGE TRANSITION ENHANCEMENTS
+       ═══════════════════════════════════ */
+    .page.active {
+      display: block;
+      animation: pageSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes pageSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.99);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ═══════════════════════════════════
+       BUTTON RIPPLE EFFECT
+       ═══════════════════════════════════ */
+    .btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.5s ease, height 0.5s ease, opacity 0.5s ease;
+      opacity: 0;
+    }
+
+    .btn:active::after {
+      width: 300px;
+      height: 300px;
+      opacity: 0;
+      transition: 0s;
+    }
+  </style>
 </head>
+
 <body>
 
-<aside class="sidebar">
-  <div class="logo">
-    <div class="logo-icon">🦞</div>
-    <div style="flex:1">
-      <div class="logo-text">OpenClaw</div>
-      <div class="logo-sub">Bảng Quản Trị</div>
+  <aside class="sidebar">
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Thu gọn sidebar">
+      <span class="mi">chevron_left</span>
+    </button>
+    <div class="logo">
+      <div class="logo-icon"><span class="mi mi-filled" style="font-size:28px;color:var(--accent)">hub</span></div>
+      <div style="flex:1">
+        <div class="logo-text">OpenClaw</div>
+        <div class="logo-sub">Admin Console</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">Chính</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="mi">dashboard</span><span>Tổng Quan</span></button>
+
+      <div class="nav-section">Quản Lý</div>
+      <button class="nav-item" onclick="showPage('apikeys',this)"><span class="mi">vpn_key</span><span>API Keys</span></button>
+      <button class="nav-item" onclick="showPage('memory',this)"><span class="mi">psychology</span><span>Bộ Nhớ</span></button>
+      <button class="nav-item" onclick="showPage('cron',this)"><span class="mi">schedule</span><span>Lịch Tự Động</span></button>
+      <button class="nav-item" onclick="showPage('sessions',this)"><span class="mi">forum</span><span>Phiên Chat</span></button>
+      <button class="nav-item" onclick="showPage('chathistory',this)"><span class="mi">history</span><span>Lịch Sử Hội Thoại</span></button>
+      <button class="nav-item" onclick="showPage('diary',this)"><span class="mi">calendar_month</span><span>Nhật Ký Ngày</span></button>
+      <button class="nav-item" onclick="showPage('skills',this)"><span class="mi">extension</span><span>Skills</span></button>
+
+      <div class="nav-section">Hệ Thống</div>
+      <button class="nav-item" onclick="showPage('channels',this)"><span class="mi">device_hub</span><span>Kênh Kết Nối</span></button>
+      <button class="nav-item" onclick="showPage('settings',this)"><span class="mi">tune</span><span>Cài Đặt</span></button>
+      <button class="nav-item" onclick="showPage('profile',this)"><span class="mi">person</span><span>Hồ Sơ OpenClaw</span></button>
+      <button class="nav-item" onclick="showPage('logs',this)"><span class="mi">terminal</span><span>Nhật Ký</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="display:flex; gap: 8px; margin-bottom: 8px;">
+        <a href="https://www.facebook.com/vuduymanh.ken/" target="_blank" class="btn btn-ghost"
+          style="flex:1; justify-content:center; padding:5px; font-size:11px; text-decoration:none;"><span class="mi mi-sm" style="margin-right:3px">code</span> Tác giả</a>
+        <a href="https://www.facebook.com/groups/852586990732832" target="_blank" class="btn btn-ghost"
+          style="flex:1; justify-content:center; padding:5px; font-size:11px; text-decoration:none;"><span class="mi mi-sm" style="margin-right:3px">group</span> Group VN</a>
+      </div>
+
+      <!-- Hộp Gộp: Status + Nút Ngắt Khẩn Cấp -->
+      <div style="background:var(--bg3); border-radius:12px; border:1px solid var(--border); overflow:hidden;">
+        <div class="status-badge"
+          style="background:transparent; padding:10px 14px; justify-content:left; border-radius:0; border-bottom:1px solid var(--border); margin:0;">
+          <div class="dot" id="sidebarDot"></div>
+          <span id="sidebarStatus" style="font-size:12px;font-weight:600;color:var(--text2)">Đang kiểm tra...</span>
+        </div>
+        <button class="btn"
+          style="width:100%; border-radius:0; justify-content:center; padding:9px; font-size:12px; background:#fce8e6; color:#c5221f; border:none; transition:all 0.2s;"
+          onmouseover="this.style.background='#f8d7d4'" onmouseout="this.style.background='#fce8e6'"
+          onclick="showKillModal()">
+          <span class="mi mi-sm">power_settings_new</span> Ngắt Khẩn Cấp
+        </button>
+        <button class="btn" id="startOpenClawBtn"
+          style="width:100%; border-radius:0; justify-content:center; padding:9px; font-size:12px; background:#e6f4ea; color:#137333; border:none; border-top:1px solid var(--border); transition:all 0.2s;"
+          onmouseover="this.style.background='#ceead6'" onmouseout="this.style.background='#e6f4ea'"
+          onclick="startOpenClaw()">
+          <span class="mi mi-sm">play_arrow</span> Chạy OpenClaw
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Cửa Sổ Modal Ngắt Khẩn Cấp -->
+  <div id="killModal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(8px);animation:fadeIn .2s;">
+    <div
+      style="background:#ffffff; width: 460px; max-width:90%; border-radius:28px; padding:28px; border:1px solid #f5c6c2; box-shadow:0 12px 40px rgba(0,0,0,0.12);">
+      <div
+        style="display:flex; align-items:center; gap:14px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:14px;">
+        <span class="mi mi-filled" style="font-size:36px;color:var(--red)">error</span>
+        <h3 style="margin:0; font-size:20px; color:#c5221f; font-weight:700;">Ngắt Khẩn Cấp Hệ Thống</h3>
+      </div>
+
+      <div style="font-size:14px; color:var(--text2); line-height:1.7; margin-bottom:24px;">
+        <b style="color:var(--text);">Lệnh này sẽ NGẮT ĐIỆN và kết thúc dứt điểm ngay lập tức hệ thống OpenClaw đang
+          chạy.</b>
+        <p style="margin:14px 0; padding:14px; background:#fef7e0; border-radius:12px; border-left:4px solid #f9ab00;">
+          <b style="color:#b06000; font-size:14px;">💡 Rất hữu ích khi anh muốn:</b><br />
+          <span style="display:block;margin-top:6px;color:#5f6368">• Dừng ngang tiến trình nếu AI đi sai hướng hoặc
+            click nhầm.</span>
+          <span style="display:block;margin-top:4px;color:#5f6368">• Khởi động lại luồng việc khi bị lỗi, treo máy, lặp
+            task vô
+            hạn.</span>
+          <span style="display:block;margin-top:4px;color:#5f6368">• Tắt dứt điểm Chrome ẩn mà AI đang điều
+            khiển.</span>
+        </p>
+        <div style="color:#c5221f; font-weight:600; text-align:center; font-size:15px; margin-top:22px;">Anh có chắc
+          chắn muốn ngắt ngay bây giờ không?</div>
+        <div style="text-align:center; color:var(--text3); font-size:12px; margin-top:6px;">(Hệ thống sẽ an toàn tự
+          Reboot lại ngay trong 1-2 giây)</div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:12px; margin-top:12px;">
+        <button class="btn btn-ghost" style="padding:10px 24px; font-size:14px;" onclick="closeKillModal()">Hủy
+          Bỏ</button>
+        <button class="btn"
+          style="background:#ea4335; color:white; border:none; padding:10px 28px; font-size:14px; font-weight:700; border-radius:100px; box-shadow:0 2px 8px rgba(234,67,53,0.3);"
+          onclick="confirmKillBrowser()">Thực Thi Ngay</button>
+      </div>
     </div>
   </div>
-  <nav>
-    <div class="nav-section">Chính</div>
-    <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span>Tổng Quan</button>
 
-    <div class="nav-section">Quản Lý</div>
-    <button class="nav-item" onclick="showPage('apikeys',this)"><span class="icon">🔑</span>API Keys</button>
-    <button class="nav-item" onclick="showPage('memory',this)"><span class="icon">🧠</span>Bộ Nhớ</button>
-    <button class="nav-item" onclick="showPage('cron',this)"><span class="icon">⏰</span>Lịch Tự Động</button>
-    <button class="nav-item" onclick="showPage('sessions',this)"><span class="icon">💬</span>Phiên Chat</button>
-    <button class="nav-item" onclick="showPage('chathistory',this)"><span class="icon">📜</span>Lịch Sử Hội Thoại</button>
-    <button class="nav-item" onclick="showPage('diary',this)"><span class="icon">📅</span>Nhật Ký Ngày</button>
-    <button class="nav-item" onclick="showPage('skills',this)"><span class="icon">🛠️</span>Skills</button>
+  <div id="notification"></div>
+  <main class="main">
 
-    <div class="nav-section">Hệ Thống</div>
-    <button class="nav-item" onclick="showPage('channels',this)"><span class="icon">📱</span>Kênh Kết Nối</button>
-    <button class="nav-item" onclick="showPage('settings',this)"><span class="icon">⚙️</span>Cài Đặt</button>
-    <button class="nav-item" onclick="showPage('profile',this)"><span class="icon">👤</span>Hồ Sơ OpenClaw</button>
-    <button class="nav-item" onclick="showPage('logs',this)"><span class="icon">📝</span>Nhật Ký</button>
-  </nav>
-  <div class="sidebar-footer">
-    <div style="display:flex; gap: 8px; margin-bottom: 8px;">
-      <a href="https://www.facebook.com/vuduymanh.ken/" target="_blank" class="btn btn-ghost" style="flex:1; justify-content:center; padding:5px; font-size:11px; text-decoration:none;"><span class="icon" style="margin-right:2px">👨‍💻</span> Tác giả</a>
-      <a href="https://www.facebook.com/groups/852586990732832" target="_blank" class="btn btn-ghost" style="flex:1; justify-content:center; padding:5px; font-size:11px; text-decoration:none;"><span class="icon" style="margin-right:2px">👥</span> Group VN</a>
-    </div>
-
-    <!-- Hộp Gộp: Status + Nút Ngắt Khẩn Cấp -->
-    <div style="background:var(--bg3); border-radius:9px; border:1px solid var(--border); overflow:hidden;">
-      <div class="status-badge" style="background:transparent; padding:9px 12px; justify-content:left; border-radius:0; border-bottom:1px solid rgba(255,255,255,0.05); margin:0;">
-        <div class="dot" id="sidebarDot"></div>
-        <span id="sidebarStatus" style="font-size:11px;font-weight:600;color:var(--text2)">Đang kiểm tra...</span>
-      </div>
-      <button class="btn" style="width:100%; border-radius:0; justify-content:center; padding:9px; font-size:12px; background:rgba(239,68,68,0.1); color:#ff4d4f; border:none; transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'" onclick="showKillModal()">
-        <span class="icon">🛑</span> Ngắt Khẩn Cấp
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-clock"><span class="mi">schedule</span><span id="liveClockText">--:--:--</span></div>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Chuyển đổi sáng/tối">
+        <span class="mi" id="themeIcon">dark_mode</span>
       </button>
     </div>
-  </div>
-</aside>
 
-<!-- Cửa Sổ Modal Ngắt Khẩn Cấp -->
-<div id="killModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(4px);animation:fadeIn .2s;">
-  <div style="background:var(--card); width: 440px; max-width:90%; border-radius:16px; padding:24px; border:1px solid rgba(239,68,68,0.3); box-shadow:0 10px 40px rgba(239,68,68,0.2);">
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:12px;">
-      <span style="font-size:32px">🚨</span>
-      <h3 style="margin:0; font-size:18px; color:#ef4444; font-weight:700;">Ngắt Khẩn Cấp Hệ Thống</h3>
-    </div>
-    
-    <div style="font-size:13px; color:var(--text2); line-height:1.6; margin-bottom:20px;">
-      <b style="color:var(--text);">Lệnh này sẽ NGẮT ĐIỆN và kết thúc dứt điểm ngay lập tức hệ thống OpenClaw đang chạy.</b>
-      <p style="margin:12px 0; padding:12px; background:rgba(255,255,255,0.03); border-radius:8px; border-left:4px solid #f59e0b;">
-        <b style="color:#fbbf24; font-size:14px;">💡 Rất hữu ích khi anh muốn:</b><br/>
-        <span style="display:block;margin-top:6px">• Dừng ngang tiến trình nếu AI đi sai hướng hoặc click nhầm.</span>
-        <span style="display:block;margin-top:4px">• Khởi động lại luồng việc khi bị lỗi, treo máy, lặp task vô hạn.</span>
-        <span style="display:block;margin-top:4px">• Tắt dứt điểm Chrome ẩn mà AI đang điều khiển.</span>
-      </p>
-      <div style="color:#ef4444; font-weight:600; text-align:center; font-size:14px; margin-top:20px;">Anh có chắc chắn muốn ngắt ngay bây giờ không?</div>
-      <div style="text-align:center; color:var(--text3); font-size:11px; margin-top:4px;">(Hệ thống sẽ an toàn tự Reboot lại ngay trong 1-2 giây)</div>
-    </div>
-    
-    <div style="display:flex; justify-content:center; gap:12px; margin-top:10px;">
-      <button class="btn btn-ghost" style="padding:10px 20px; font-size:13px;" onclick="closeKillModal()">Hủy Bỏ</button>
-      <button class="btn" style="background:linear-gradient(135deg,#ef4444,#b91c1c); color:white; border:none; padding:10px 24px; font-size:13px; font-weight:700; box-shadow:0 4px 12px rgba(239,68,68,0.3);" onclick="confirmKillBrowser()">Thực Thi Ngay</button>
-    </div>
-  </div>
-</div>
-
-<div id="notification"></div>
-<main class="main">
-
-<!-- TỔNG QUAN -->
-<div class="page active" id="page-dashboard">
-  <div class="page-header"><div class="page-title">📊 Tổng Quan</div><div class="page-sub">Trạng thái hệ thống OpenClaw theo thời gian thực</div></div>
-  <div class="cards-grid">
-    <div class="card"><div class="card-icon">🤖</div><div class="card-label">Model đang dùng</div><div class="card-value" style="font-size:12px;line-height:1.4" id="dashModel">...</div><div class="card-desc" id="dashModelDesc">–</div></div>
-    <div class="card"><div class="card-icon">🔌</div><div class="card-label">OpenClaw Gateway</div><div class="card-value" id="dashGateway">–</div><div class="card-desc">Cổng kết nối</div></div>
-    <div class="card"><div class="card-icon">⚡</div><div class="card-label">PikaAI Proxy</div><div class="card-value" id="dashProxy">–</div><div class="card-desc" id="dashProxyDesc">–</div></div>
-    <div class="card"><div class="card-icon">🧠</div><div class="card-label">Bộ Nhớ</div><div class="card-value" id="dashMemory">–</div><div class="card-desc">Files ghi nhớ</div></div>
-    <div class="card"><div class="card-icon">⏰</div><div class="card-label">Lịch Tự Động</div><div class="card-value" id="dashCron">–</div><div class="card-desc">Đang hoạt động</div></div>
-    <div class="card"><div class="card-icon">💬</div><div class="card-label">Phiên Chat</div><div class="card-value" id="dashSessions">–</div><div class="card-desc">Tổng phiên</div></div>
-  </div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">🔧 Trạng Thái Chi Tiết</span><button class="btn btn-ghost btn-sm" onclick="loadDashboard()">↻ Làm mới</button></div>
-    <div class="section-body" id="detailStatus"><div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div></div>
-  </div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">⚡ Chuyển Đổi Mô Hình (Providers)</span></div>
-    <div class="section-body" id="proxyDetailCard"><div style="color:var(--text3);text-align:center;padding:12px">Đang tải...</div></div>
-  </div>
-
-  <!-- BẢN QUYỀN TÁC GIẢ -->
-  <div style="margin-top: 30px; text-align: center; color: var(--text3); font-size: 12px; line-height: 1.6; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1);">
-    <div style="margin-bottom: 8px;">
-      🚀 <b>OpenClaw Admin Panel</b> được đóng góp phát triển bởi <a href="https://www.facebook.com/vuduymanh.ken/" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 600;">Vũ Duy Mạnh</a>
-    </div>
-    <div>
-      Tham gia nhóm để chia sẻ kinh nghiệm: <a href="https://www.facebook.com/groups/852586990732832" target="_blank" style="color: #3b82f6; text-decoration: none; font-weight: 600;">Cộng Đồng OpenClaw VN</a>
-    </div>
-  </div>
-</div>
-
-<!-- API KEYS -->
-<div class="page" id="page-apikeys">
-  <div class="page-header"><div class="page-title">🔑 Quản Lý API Keys</div><div class="page-sub">Xem và chỉnh sửa các nhà cung cấp AI và API keys</div></div>
-  <div id="providersContainer"><div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div></div>
-  <button class="btn btn-primary" onclick="showModal('providerModal')">＋ Thêm Provider Mới</button>
-</div>
-
-<!-- BỘ NHỚ -->
-<div class="page" id="page-memory">
-  <div class="page-header"><div class="page-title">🧠 Bộ Nhớ OpenClaw</div><div class="page-sub">Những thông tin OpenClaw đã ghi nhớ về anh và công việc</div></div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">📂 Danh Sách File</span><button class="btn btn-ghost btn-sm" onclick="loadMemory()">↻ Làm mới</button></div>
-    <div class="section-body" id="memoryList"><div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div></div>
-  </div>
-</div>
-
-<!-- LỊCH TỰ ĐỘNG -->
-<div class="page" id="page-cron">
-  <div class="page-header"><div class="page-title">⏰ Lịch Tự Động</div><div class="page-sub">Các tác vụ OpenClaw tự chạy theo lịch cố định</div></div>
-  <div id="cronContainer"><div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div></div>
-</div>
-
-<!-- PHIÊN CHAT -->
-<div class="page" id="page-sessions">
-  <div class="page-header"><div class="page-title">💬 Phiên Hội Thoại</div><div class="page-sub">Lịch sử các kênh chat với OpenClaw</div></div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">📋 Danh Sách Phiên</span><button class="btn btn-ghost btn-sm" onclick="loadSessions()">↻ Làm mới</button></div>
-    <div class="section-body" id="sessionsContainer"><div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div></div>
-  </div>
-</div>
-
-<!-- SKILLS -->
-<div class="page" id="page-skills">
-  <div class="page-header"><div class="page-title">🛠️ Skills</div><div class="page-sub">Các kỹ năng mở rộng của OpenClaw — bật/tắt từng skill</div></div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">📦 Danh Sách Skills</span><button class="btn btn-ghost btn-sm" onclick="loadSkills()">↻ Làm mới</button></div>
-    <div class="section-body" id="skillsContainer"><div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div></div>
-  </div>
-</div>
-
-<!-- NHẬT KÝ NGÀY -->
-<div class="page" id="page-diary">
-  <div class="page-header"><div class="page-title">📅 Nhật Ký Ngày</div><div class="page-sub">Lịch sử hoạt động hàng ngày của OpenClaw</div></div>
-  <div id="diaryContainer"><div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div></div>
-</div>
-
-
-<div class="page" id="page-chathistory">
-  <div class="page-header"><div class="page-title">📜 Lịch Sử Hội Thoại</div><div class="page-sub">Xem lại các cuộc trò chuyện với OpenClaw</div></div>
-  <div id="chatHistoryList">
-    <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
-  </div>
-</div>
-
-<!-- HỒ SƠ OPENCLAW -->
-<div class="page" id="page-profile">
-  <div class="page-header"><div class="page-title">👤 Hồ Sơ OpenClaw</div><div class="page-sub">Các file định nghĩa tính cách và hành vi của OpenClaw</div></div>
-  <div id="profileContainer">
-    <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
-  </div>
-</div>
-
-
-<div class="page" id="page-channels">
-  <div class="page-header"><div class="page-title">📱 Kênh Kết Nối</div><div class="page-sub">Cấu hình Telegram, WhatsApp</div></div>
-  <div id="channelsContainer"><div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div></div>
-</div>
-
-<!-- CÀI ĐẶT -->
-<div class="page" id="page-settings">
-  <div class="page-header"><div class="page-title">⚙️ Cài Đặt Chung</div><div class="page-sub">Tuỳ chỉnh cách OpenClaw hoạt động</div></div>
-  <div id="settingsContainer"><div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div></div>
-</div>
-
-<!-- NHẬT KÝ -->
-<div class="page" id="page-logs">
-  <div class="page-header"><div class="page-title">📝 Nhật Ký Hoạt Động</div><div class="page-sub">Log hệ thống OpenClaw</div></div>
-  <div id="logsContainer"><div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div></div>
-</div>
-
-</main>
-
-<!-- MODAL BỘ NHỚ -->
-<div class="modal-overlay" id="memoryModal">
-  <div class="modal">
-    <div class="modal-header"><span class="modal-title" id="memoryModalTitle">Bộ nhớ</span><button class="close-btn" onclick="closeModal('memoryModal')">×</button></div>
-    <div class="modal-body"><textarea class="form-input" id="memoryEditor" style="min-height:380px;font-family:monospace;font-size:12px;line-height:1.6"></textarea></div>
-    <div class="modal-footer">
-      <button class="btn btn-danger btn-sm" onclick="deleteCurrentMemory()">🗑 Xoá file</button>
-      <button class="btn btn-ghost" onclick="closeModal('memoryModal')">Đóng</button>
-      <button class="btn btn-primary" onclick="saveMemory()">💾 Lưu</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL THÊM PROVIDER -->
-<div class="modal-overlay" id="providerModal">
-  <div class="modal">
-    <div class="modal-header"><span class="modal-title">Thêm Provider Mới</span><button class="close-btn" onclick="closeModal('providerModal')">×</button></div>
-    <div class="modal-body">
-      <div class="form-group"><label class="form-label">Tên Provider (không dấu, không cách)*</label><input type="text" class="form-input" id="newProviderName" placeholder="vd: myprovider2"></div>
-      <div class="form-group"><label class="form-label">Base URL*</label><input type="text" class="form-input" id="newProviderUrl" placeholder="https://api.example.com"></div>
-      <div class="form-group"><label class="form-label">API Key*</label><input type="text" class="form-input" id="newProviderKey" placeholder="sk-..."></div>
-      <div class="form-group"><label class="form-label">Loại API</label>
-        <select class="form-input" id="newProviderApi">
-          <option value="anthropic-messages">Anthropic Messages</option>
-          <option value="openai-completions">OpenAI Completions</option>
-        </select>
+    <!-- TỔNG QUAN -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">dashboard</span>Tổng Quan</div>
+        <div class="page-sub">Trạng thái hệ thống OpenClaw theo thời gian thực</div>
       </div>
-      <div class="form-group"><label class="form-label">Model ID</label><input type="text" class="form-input" id="newProviderModel" value="claude-sonnet-4.6"></div>
+      <div class="cards-grid">
+        <div class="card" style="cursor:pointer" onclick="showPage('apikeys', document.querySelectorAll('.nav-item')[1])">
+          <div class="card-icon"><span class="mi mi-filled">smart_toy</span></div>
+          <div class="card-label">Model đang dùng</div>
+          <div class="card-value" style="font-size:12px;line-height:1.4" id="dashModel">...</div>
+          <div class="card-desc" id="dashModelDesc">–</div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('settings', document.querySelectorAll('.nav-item')[9])">
+          <div class="card-icon"><span class="mi mi-filled">electrical_services</span></div>
+          <div class="card-label">OpenClaw Gateway</div>
+          <div class="card-value" id="dashGateway">–</div>
+          <div class="card-desc">Cổng kết nối</div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('apikeys', document.querySelectorAll('.nav-item')[1])">
+          <div class="card-icon"><span class="mi mi-filled">bolt</span></div>
+          <div class="card-label">PikaAI Proxy</div>
+          <div class="card-value" id="dashProxy">–</div>
+          <div class="card-desc" id="dashProxyDesc">–</div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('memory', document.querySelectorAll('.nav-item')[2])">
+          <div class="card-icon"><span class="mi mi-filled">psychology</span></div>
+          <div class="card-label">Bộ Nhớ</div>
+          <div class="card-value" id="dashMemory">–</div>
+          <div class="card-desc">Files ghi nhớ</div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('cron', document.querySelectorAll('.nav-item')[3])">
+          <div class="card-icon"><span class="mi mi-filled">pending_actions</span></div>
+          <div class="card-label">Lịch Tự Động</div>
+          <div class="card-value" id="dashCron">–</div>
+          <div class="card-desc">Đang hoạt động</div>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('sessions', document.querySelectorAll('.nav-item')[4])">
+          <div class="card-icon"><span class="mi mi-filled">chat</span></div>
+          <div class="card-label">Phiên Chat</div>
+          <div class="card-value" id="dashSessions">–</div>
+          <div class="card-desc">Tổng phiên</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><span class="section-title"><span class="mi mi-sm" style="vertical-align:-3px;margin-right:6px">build</span>Trạng Thái Chi Tiết</span><button
+            class="btn btn-ghost btn-sm" onclick="loadDashboard()"><span class="mi mi-xs">refresh</span> Làm mới</button></div>
+        <div class="section-body" id="detailStatus">
+          <div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header"><span class="section-title"><span class="mi mi-sm" style="vertical-align:-3px;margin-right:6px">swap_horiz</span>Chuyển Đổi Mô Hình (Providers)</span></div>
+        <div class="section-body" id="proxyDetailCard">
+          <div style="color:var(--text3);text-align:center;padding:12px">Đang tải...</div>
+        </div>
+      </div>
+
+      <!-- BẢN QUYỀN TÁC GIẢ -->
+      <div
+        style="margin-top: 32px; text-align: center; color: var(--text3); font-size: 13px; line-height: 1.7; padding: 24px; background: var(--bg3); border-radius: 20px; border: 1px solid var(--border);">
+        <div style="margin-bottom: 8px;">
+          <span class="mi mi-sm" style="vertical-align:-3px">rocket_launch</span> <b style="color:var(--text)">OpenClaw Admin Panel</b> được đóng góp phát triển bởi <a
+            href="https://www.facebook.com/vuduymanh.ken/" target="_blank"
+            style="color: var(--accent); text-decoration: none; font-weight: 600;">Vũ Duy Mạnh</a>
+        </div>
+        <div>
+          Tham gia nhóm để chia sẻ kinh nghiệm: <a href="https://www.facebook.com/groups/852586990732832"
+            target="_blank" style="color: #4285f4; text-decoration: none; font-weight: 600;">Cộng Đồng OpenClaw VN</a>
+        </div>
+      </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('providerModal')">Huỷ</button>
-      <button class="btn btn-primary" onclick="saveNewProvider()">✓ Thêm</button>
+
+    <!-- API KEYS -->
+    <div class="page" id="page-apikeys">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">vpn_key</span>Quản Lý API Keys</div>
+        <div class="page-sub">Xem và chỉnh sửa các nhà cung cấp AI và API keys</div>
+      </div>
+      <div id="providersContainer">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('providerModal')"><span class="mi mi-sm">add</span> Thêm Provider Mới</button>
+    </div>
+
+    <!-- BỘ NHỚ -->
+    <div class="page" id="page-memory">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">psychology</span>Bộ Nhớ OpenClaw</div>
+        <div class="page-sub">Những thông tin OpenClaw đã ghi nhớ về anh và công việc</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><span class="section-title"><span class="mi mi-sm" style="vertical-align:-3px;margin-right:6px">folder_open</span>Danh Sách File</span><button
+            class="btn btn-ghost btn-sm" onclick="loadMemory()"><span class="mi mi-xs">refresh</span> Làm mới</button></div>
+        <div class="section-body" id="memoryList">
+          <div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LỊCH TỰ ĐỘNG -->
+    <div class="page" id="page-cron">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">schedule</span>Lịch Tự Động</div>
+        <div class="page-sub">Các tác vụ OpenClaw tự chạy theo lịch cố định</div>
+      </div>
+      <div id="cronContainer">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+    </div>
+
+    <!-- PHIÊN CHAT -->
+    <div class="page" id="page-sessions">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">forum</span>Phiên Hội Thoại</div>
+        <div class="page-sub">Lịch sử các kênh chat với OpenClaw</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><span class="section-title"><span class="mi mi-sm" style="vertical-align:-3px;margin-right:6px">list_alt</span>Danh Sách Phiên</span><button
+            class="btn btn-ghost btn-sm" onclick="loadSessions()"><span class="mi mi-xs">refresh</span> Làm mới</button></div>
+        <div class="section-body" id="sessionsContainer">
+          <div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="page" id="page-skills">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">extension</span>Skills</div>
+        <div class="page-sub">Các kỹ năng mở rộng của OpenClaw — bật/tắt từng skill</div>
+      </div>
+      <div class="section">
+        <div class="section-header"><span class="section-title"><span class="mi mi-sm" style="vertical-align:-3px;margin-right:6px">inventory_2</span>Danh Sách Skills</span><button
+            class="btn btn-ghost btn-sm" onclick="loadSkills()"><span class="mi mi-xs">refresh</span> Làm mới</button></div>
+        <div class="section-body" id="skillsContainer">
+          <div style="color:var(--text3);text-align:center;padding:20px">Đang tải...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NHẬT KÝ NGÀY -->
+    <div class="page" id="page-diary">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">calendar_month</span>Nhật Ký Ngày</div>
+        <div class="page-sub">Lịch sử hoạt động hàng ngày của OpenClaw</div>
+      </div>
+      <div id="diaryContainer">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+    </div>
+
+
+    <div class="page" id="page-chathistory">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">history</span>Lịch Sử Hội Thoại</div>
+        <div class="page-sub">Xem lại các cuộc trò chuyện với OpenClaw</div>
+      </div>
+      <div id="chatHistoryList">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+    </div>
+
+    <!-- HỒ SƠ OPENCLAW -->
+    <div class="page" id="page-profile">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">person</span>Hồ Sơ OpenClaw</div>
+        <div class="page-sub">Các file định nghĩa tính cách và hành vi của OpenClaw</div>
+      </div>
+      <div id="profileContainer">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+    </div>
+
+
+    <div class="page" id="page-channels">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">device_hub</span>Kênh Kết Nối</div>
+        <div class="page-sub">Cấu hình Telegram, WhatsApp</div>
+      </div>
+      <div id="channelsContainer">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+    </div>
+
+    <!-- CÀI ĐẶT -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">tune</span>Cài Đặt Chung</div>
+        <div class="page-sub">Tuỳ chỉnh cách OpenClaw hoạt động</div>
+      </div>
+      <div id="settingsContainer">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+    </div>
+
+    <!-- NHẬT KÝ -->
+    <div class="page" id="page-logs">
+      <div class="page-header">
+        <div class="page-title"><span class="mi mi-lg" style="vertical-align:-4px;margin-right:8px">terminal</span>Nhật Ký Hoạt Động</div>
+        <div class="page-sub">Log hệ thống OpenClaw</div>
+      </div>
+      <div id="logsContainer">
+        <div style="color:var(--text3);text-align:center;padding:40px">Đang tải...</div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL BỘ NHỚ -->
+  <div class="modal-overlay" id="memoryModal">
+    <div class="modal">
+      <div class="modal-header"><span class="modal-title" id="memoryModalTitle">Bộ nhớ</span><button class="close-btn"
+          onclick="closeModal('memoryModal')">×</button></div>
+      <div class="modal-body"><textarea class="form-input" id="memoryEditor"
+          style="min-height:380px;font-family:monospace;font-size:12px;line-height:1.6"></textarea></div>
+      <div class="modal-footer">
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentMemory()"><span class="mi mi-xs">delete</span> Xoá file</button>
+        <button class="btn btn-ghost" onclick="closeModal('memoryModal')">Đóng</button>
+        <button class="btn btn-primary" onclick="saveMemory()"><span class="mi mi-xs">save</span> Lưu</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- MODAL XEM CRON -->
-<div class="modal-overlay" id="cronModal">
-  <div class="modal">
-    <div class="modal-header"><span class="modal-title" id="cronModalTitle">Chi tiết lịch</span><button class="close-btn" onclick="closeModal('cronModal')">×</button></div>
-    <div class="modal-body" id="cronModalBody"></div>
-    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('cronModal')">Đóng</button></div>
+  <!-- MODAL THÊM PROVIDER -->
+  <div class="modal-overlay" id="providerModal">
+    <div class="modal">
+      <div class="modal-header"><span class="modal-title">Thêm Provider Mới</span><button class="close-btn"
+          onclick="closeModal('providerModal')">×</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Tên Provider (không dấu, không cách)*</label><input
+            type="text" class="form-input" id="newProviderName" placeholder="vd: myprovider2"></div>
+        <div class="form-group"><label class="form-label">Base URL*</label><input type="text" class="form-input"
+            id="newProviderUrl" placeholder="https://api.example.com"></div>
+        <div class="form-group"><label class="form-label">API Key*</label><input type="text" class="form-input"
+            id="newProviderKey" placeholder="sk-..."></div>
+        <div class="form-group"><label class="form-label">Loại API</label>
+          <select class="form-input" id="newProviderApi">
+            <option value="anthropic-messages">Anthropic Messages</option>
+            <option value="openai-completions">OpenAI Completions</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Model ID</label><input type="text" class="form-input"
+            id="newProviderModel" value="claude-sonnet-4.6"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('providerModal')">Huỷ</button>
+        <button class="btn btn-primary" onclick="saveNewProvider()"><span class="mi mi-xs">check</span> Thêm</button>
+      </div>
+    </div>
   </div>
-</div>
 
-<script>
-let currentConfig = null;
-let currentMemoryFile = null;
+  <!-- MODAL XEM CRON -->
+  <div class="modal-overlay" id="cronModal">
+    <div class="modal">
+      <div class="modal-header"><span class="modal-title" id="cronModalTitle">Chi tiết lịch</span><button
+          class="close-btn" onclick="closeModal('cronModal')">×</button></div>
+      <div class="modal-body" id="cronModalBody"></div>
+      <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('cronModal')">Đóng</button></div>
+    </div>
+  </div>
 
-// ====== NAV ======
-function showPage(name, el) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('page-' + name).classList.add('active');
-  if (el) el.classList.add('active');
-  const loaders = {
-    dashboard: loadDashboard, apikeys: loadApiKeys, memory: loadMemory,
-    cron: loadCron, sessions: loadSessions, skills: loadSkills,
-    channels: loadChannels, settings: loadSettings, logs: loadLogs,
-    chathistory: loadChatHistory, profile: loadProfile,
-    diary: loadDiary
-  };
-  if (loaders[name]) loaders[name]();
-}
+  <script>
+    let currentConfig = null;
+    let currentMemoryFile = null;
 
-// ====== NOTIFY ======
-function notify(msg, type='success') {
-  const el = document.createElement('div');
-  el.className = `notif notif-${type}`;
-  el.innerHTML = (type==='success'?'✅':'❌') + ' ' + msg;
-  document.getElementById('notification').appendChild(el);
-  setTimeout(() => el.remove(), 3500);
-}
+    // ====== NAV ======
+    function showPage(name, el) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      if (el) el.classList.add('active');
+      const loaders = {
+        dashboard: loadDashboard, apikeys: loadApiKeys, memory: loadMemory,
+        cron: loadCron, sessions: loadSessions, skills: loadSkills,
+        channels: loadChannels, settings: loadSettings, logs: loadLogs,
+        chathistory: loadChatHistory, profile: loadProfile,
+        diary: loadDiary
+      };
+      if (loaders[name]) loaders[name]();
+    }
 
-// ====== API ======
-async function api(path, method='GET', body=null) {
-  const opts = {method, headers:{'Content-Type':'application/json'}};
-  if (body) opts.body = JSON.stringify(body);
-  const res = await fetch(path, opts);
-  return res.json();
-}
+    // ====== NOTIFY ======
+    function notify(msg, type = 'success') {
+      const el = document.createElement('div');
+      el.className = `notif notif-${type}`;
+      el.innerHTML = (type === 'success' ? '<span class="mi mi-sm" style="vertical-align:-3px">check_circle</span>' : '<span class="mi mi-sm" style="vertical-align:-3px">error</span>') + ' ' + msg;
+      document.getElementById('notification').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
 
-function showModal(id) { document.getElementById(id).classList.add('show'); }
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('show'); }));
+    // ====== API ======
+    async function api(path, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      return res.json();
+    }
 
-// ====== DASHBOARD ======
-async function loadDashboard() {
-  const [status, mems, crons, sessions] = await Promise.all([
-    api('/api/status'), api('/api/memory'), api('/api/cron'), api('/api/sessions')
-  ]);
-  currentConfig = await api('/api/config');
+    function showModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
 
-  document.getElementById('dashModel').textContent = status.model || 'N/A';
-  document.getElementById('dashModelDesc').textContent = 'Cập nhật: ' + (status.config_modified||'–');
+    // ====== DASHBOARD ======
+    async function loadDashboard() {
+      const [status, mems, crons, sessions] = await Promise.all([
+        api('/api/status'), api('/api/memory'), api('/api/cron'), api('/api/sessions')
+      ]);
+      currentConfig = await api('/api/config');
 
-  const gw = status.openclaw;
-  document.getElementById('dashGateway').innerHTML = gw?.online
-    ? '<span class="badge badge-green">🟢 Đang chạy</span>'
-    : '<span class="badge badge-red">🔴 Offline</span>';
+      document.getElementById('dashModel').textContent = status.model || 'N/A';
+      document.getElementById('dashModelDesc').textContent = 'Cập nhật: ' + (status.config_modified || '–');
 
-  const px = status.proxy;
-  document.getElementById('dashProxy').innerHTML = px?.online
-    ? '<span class="badge badge-green">🟢 Đang chạy</span>'
-    : '<span class="badge badge-yellow">⚠️ Offline</span>';
-  if (px?.online && px?.data) {
-    const d = px.data;
-    document.getElementById('dashProxyDesc').textContent = `Keys: ${d.totalKeys||0} | Host: ${d.host||''}`;
-  }
+      const gw = status.openclaw;
+      document.getElementById('dashGateway').innerHTML = gw?.online
+        ? '<span class="badge badge-green"><span class="mi mi-xs" style="vertical-align:-2px">check_circle</span> Đang chạy</span>'
+        : '<span class="badge badge-red"><span class="mi mi-xs" style="vertical-align:-2px">cancel</span> Offline</span>';
 
-  const dot = document.getElementById('sidebarDot');
-  const txt = document.getElementById('sidebarStatus');
-  if (gw?.online) { dot.style.background='#22c55e'; txt.textContent='OpenClaw đang chạy'; }
-  else { dot.style.background='#ef4444'; txt.textContent='OpenClaw offline'; }
+      const px = status.proxy;
+      document.getElementById('dashProxy').innerHTML = px?.online
+        ? '<span class="badge badge-green"><span class="mi mi-xs" style="vertical-align:-2px">check_circle</span> Đang chạy</span>'
+        : '<span class="badge badge-yellow"><span class="mi mi-xs" style="vertical-align:-2px">warning</span> Offline</span>';
+      if (px?.online && px?.data) {
+        const d = px.data;
+        document.getElementById('dashProxyDesc').textContent = `Keys: ${d.totalKeys || 0} | Host: ${d.host || ''}`;
+      }
 
-  document.getElementById('dashMemory').textContent = Array.isArray(mems) ? mems.length + ' files' : '–';
-  const activeCrons = Array.isArray(crons) ? crons.filter(j=>j.enabled).length : 0;
-  document.getElementById('dashCron').textContent = Array.isArray(crons) ? `${activeCrons}/${crons.length}` : '–';
-  document.getElementById('dashSessions').textContent = Array.isArray(sessions) ? sessions.length : '–';
+      const dot = document.getElementById('sidebarDot');
+      const txt = document.getElementById('sidebarStatus');
+      if (gw?.online) { dot.style.background = '#22c55e'; txt.textContent = 'OpenClaw đang chạy'; }
+      else { dot.style.background = '#ef4444'; txt.textContent = 'OpenClaw offline'; }
 
-  const cfg = currentConfig;
-  const providers = Object.keys(cfg?.models?.providers||{});
-  document.getElementById('detailStatus').innerHTML = `
-    <div class="status-row"><span class="status-label">🔌 Gateway Port</span><span class="badge badge-purple">${cfg?.gateway?.port||18789}</span></div>
-    <div class="status-row"><span class="status-label">🔑 Số Provider</span><span class="badge badge-purple">${providers.length} providers</span></div>
-    <div class="status-row"><span class="status-label">✈️ Telegram</span><span class="badge ${cfg?.channels?.telegram?.enabled?'badge-green':'badge-red'}">${cfg?.channels?.telegram?.enabled?'Bật':'Tắt'}</span></div>
-    <div class="status-row"><span class="status-label">💬 WhatsApp</span><span class="badge ${cfg?.channels?.whatsapp?.enabled?'badge-green':'badge-red'}">${cfg?.channels?.whatsapp?.enabled?'Bật':'Tắt'}</span></div>
-    <div class="status-row"><span class="status-label">🔍 Web Search</span><span class="badge ${cfg?.tools?.web?.search?.enabled?'badge-green':'badge-red'}">${cfg?.tools?.web?.search?.enabled?'Bật ('+cfg?.tools?.web?.search?.provider+')':'Tắt'}</span></div>
-    <div class="status-row"><span class="status-label">📦 Phiên bản</span><span class="badge badge-purple">${cfg?.meta?.lastTouchedVersion||'N/A'}</span></div>
+      document.getElementById('dashMemory').textContent = Array.isArray(mems) ? mems.length + ' files' : '–';
+      const activeCrons = Array.isArray(crons) ? crons.filter(j => j.enabled).length : 0;
+      document.getElementById('dashCron').textContent = Array.isArray(crons) ? `${activeCrons}/${crons.length}` : '–';
+      document.getElementById('dashSessions').textContent = Array.isArray(sessions) ? sessions.length : '–';
+
+      const cfg = currentConfig;
+      const providers = Object.keys(cfg?.models?.providers || {});
+      document.getElementById('detailStatus').innerHTML = `
+    <div class="status-row"><span class="status-label"><span class="mi mi-xs" style="vertical-align:-2px">electrical_services</span> Gateway Port</span><span class="badge badge-purple">${cfg?.gateway?.port || 18789}</span></div>
+    <div class="status-row"><span class="status-label"><span class="mi mi-xs" style="vertical-align:-2px">vpn_key</span> Số Provider</span><span class="badge badge-purple">${providers.length} providers</span></div>
+    <div class="status-row"><span class="status-label"><span class="mi mi-xs" style="vertical-align:-2px">send</span> Telegram</span><span class="badge ${cfg?.channels?.telegram?.enabled ? 'badge-green' : 'badge-red'}">${cfg?.channels?.telegram?.enabled ? 'Bật' : 'Tắt'}</span></div>
+    <div class="status-row"><span class="status-label"><span class="mi mi-xs" style="vertical-align:-2px">chat</span> WhatsApp</span><span class="badge ${cfg?.channels?.whatsapp?.enabled ? 'badge-green' : 'badge-red'}">${cfg?.channels?.whatsapp?.enabled ? 'Bật' : 'Tắt'}</span></div>
+    <div class="status-row"><span class="status-label"><span class="mi mi-xs" style="vertical-align:-2px">search</span> Web Search</span><span class="badge ${cfg?.tools?.web?.search?.enabled ? 'badge-green' : 'badge-red'}">${cfg?.tools?.web?.search?.enabled ? 'Bật (' + cfg?.tools?.web?.search?.provider + ')' : 'Tắt'}</span></div>
+    <div class="status-row"><span class="status-label"><span class="mi mi-xs" style="vertical-align:-2px">inventory_2</span> Phiên bản</span><span class="badge badge-purple">${cfg?.meta?.lastTouchedVersion || 'N/A'}</span></div>
   `;
 
-  // ⚡ Providers Proxy chi tiết
-  api('/api/proxy/detail').then(p => {
-    const card = document.getElementById('proxyDetailCard');
-    if (!card) return;
-    if (!p || !p.online) { card.innerHTML = '<div style="color:#ef4444;text-align:center;padding:10px">⚠️ Proxy offline</div>'; return; }
-    const currentKey = p.nextKeyIndex === 0 ? 2 : 1;
-    
-    const activeProvider = p.primaryModel.split('/')[0] || '';
-    let buttonsHtml = '';
-    providers.forEach(prov => {
-      let provName = prov === 'myprovider' ? 'PikaAI' : (prov.charAt(0).toUpperCase() + prov.slice(1));
-      let isActive = activeProvider === prov;
-      buttonsHtml += `<button class="btn ${isActive?'btn-primary':'btn-ghost'} btn-sm" onclick="switchProvider('${prov}', '${provName}')" ${isActive?'disabled':''}>Dùng ${provName}</button>`;
-    });
+      // ⚡ Providers Proxy chi tiết
+      api('/api/proxy/detail').then(p => {
+        const card = document.getElementById('proxyDetailCard');
+        if (!card) return;
+        if (!p || !p.online) { card.innerHTML = '<div style="color:#ef4444;text-align:center;padding:10px">⚠️ Proxy offline</div>'; return; }
+        const currentKey = p.nextKeyIndex === 0 ? 2 : 1;
 
-    card.innerHTML = `
+        const activeProvider = p.primaryModel.split('/')[0] || '';
+        let buttonsHtml = '';
+        providers.forEach(prov => {
+          let provName = prov === 'myprovider' ? 'PikaAI' : (prov.charAt(0).toUpperCase() + prov.slice(1));
+          let isActive = activeProvider === prov;
+          buttonsHtml += `<button class="btn ${isActive ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="switchProvider('${prov}', '${provName}')" ${isActive ? 'disabled' : ''}>Dùng ${provName}</button>`;
+        });
+
+        card.innerHTML = `
       <div class="proxy-grid">
         <div class="proxy-stat"><div class="proxy-stat-label">Host</div><div class="proxy-stat-value" style="font-size:11px;color:#a78bfa">${p.host}</div></div>
         <div class="proxy-stat"><div class="proxy-stat-label">API Key đang dùng</div><div class="proxy-stat-value">Key ${currentKey} / ${p.totalKeys}</div></div>
@@ -526,290 +2312,376 @@ async function loadDashboard() {
           ${buttonsHtml}
         </div>
       </div>`;
-  });
-}
+      });
+    }
 
-async function switchProvider(provider, providerName) {
-  const res = await api('/api/switch', 'POST', {provider});
-  if (res.success) {
-    if (!providerName) providerName = provider === 'myprovider' ? 'PikaAI' : provider.charAt(0).toUpperCase() + provider.slice(1);
-    notify('Đã chuyển sang ' + providerName);
+    async function switchProvider(provider, providerName) {
+      const res = await api('/api/switch', 'POST', { provider });
+      if (res.success) {
+        if (!providerName) providerName = provider === 'myprovider' ? 'PikaAI' : provider.charAt(0).toUpperCase() + provider.slice(1);
+        notify('Đã chuyển sang ' + providerName);
+        // ====== START OPENCLAW ======
+    async function startOpenClaw() {
+      const btn = document.getElementById('startOpenClawBtn');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="mi mi-sm">hourglass_top</span> Đang khởi chạy...'; }
+      try {
+        const res = await api('/api/start-openclaw', 'POST');
+        if (res.success) {
+          notify(res.message);
+          // Reload status after 3 seconds
+          setTimeout(() => { loadDashboard(); }, 3000);
+        } else {
+          notify('Lỗi: ' + (res.error || 'Không thể khởi chạy'), 'error');
+        }
+      } catch(e) {
+        notify('Lỗi kết nối: ' + e.message, 'error');
+      }
+      if (btn) { btn.disabled = false; btn.innerHTML = '<span class="mi mi-sm">play_arrow</span> Chạy OpenClaw'; }
+    }
+
     loadDashboard();
-  } else {
-    notify('Lỗi: ' + res.error, 'error');
-  }
-}
+      } else {
+        notify('Lỗi: ' + res.error, 'error');
+      }
+    }
+    
+    // ====== SIDEBAR COLLAPSE ======
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('sidebarCollapsed', document.body.classList.contains('sidebar-collapsed'));
+    }
+    if (localStorage.getItem('sidebarCollapsed') === 'true') document.body.classList.add('sidebar-collapsed');
 
-function showKillModal() {
-  document.getElementById('killModal').style.display = 'flex';
-}
+    // ====== DARK MODE ======
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent = isDark ? 'dark_mode' : 'light_mode';
+      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+    }
+    (function() {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        const icon = document.getElementById('themeIcon');
+        if (icon) icon.textContent = 'light_mode';
+      }
+    })();
 
-function closeKillModal() {
-  document.getElementById('killModal').style.display = 'none';
-}
+    // ====== LIVE CLOCK ======
+    function updateClock() {
+      const now = new Date();
+      const el = document.getElementById('liveClockText');
+      if (el) el.textContent = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
 
-async function confirmKillBrowser() {
-  closeKillModal();
-  const res = await api('/api/kill-browser', 'POST');
-  if (res.success) notify('✅ ' + res.message);
-  else notify('Lỗi: ' + res.error, 'error');
-}
+    // ====== KEYBOARD SHORTCUTS ======
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      const shortcuts = {
+        '1': 'dashboard', '2': 'apikeys', '3': 'memory', '4': 'cron',
+        '5': 'sessions', '6': 'chathistory', '7': 'diary', '8': 'skills',
+        '9': 'channels', '0': 'settings'
+      };
+      if (shortcuts[e.key]) {
+        e.preventDefault();
+        const navItems = document.querySelectorAll('.nav-item');
+        const idx = Object.keys(shortcuts).indexOf(e.key);
+        if (navItems[idx]) { showPage(shortcuts[e.key], navItems[idx]); }
+      }
+      if (e.key === 'd' && !e.ctrlKey && !e.metaKey) { toggleTheme(); }
+      if (e.key === 'b' && !e.ctrlKey && !e.metaKey) { toggleSidebar(); }
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+        const killModal = document.getElementById('killModal');
+        if (killModal && killModal.style.display === 'flex') closeKillModal();
+      }
+    });
 
-// ====== API KEYS ======
-async function loadApiKeys() {
-  const cfg = await api('/api/config'); currentConfig = cfg;
-  const providers = cfg?.models?.providers||{};
-  const primary = cfg?.agents?.defaults?.model?.primary||'';
-  let html = '';
-  for (const [name, p] of Object.entries(providers)) {
-    const isPrimary = primary.startsWith(name+'/');
-    const modelId = p.models?.[0]?.id||'';
-    html += `<div class="provider-card">
+    loadDashboard();
+
+    function showKillModal() {
+      document.getElementById('killModal').style.display = 'flex';
+    }
+
+    function closeKillModal() {
+      document.getElementById('killModal').style.display = 'none';
+    }
+
+    async function confirmKillBrowser() {
+      closeKillModal();
+      const res = await api('/api/kill-browser', 'POST');
+      if (res.success) notify(res.message);
+      else notify('Lỗi: ' + res.error, 'error');
+    }
+
+    // ====== API KEYS ======
+    async function loadApiKeys() {
+      const cfg = await api('/api/config'); currentConfig = cfg;
+      const providers = cfg?.models?.providers || {};
+      const primary = cfg?.agents?.defaults?.model?.primary || '';
+      let html = '';
+      for (const [name, p] of Object.entries(providers)) {
+        const isPrimary = primary.startsWith(name + '/');
+        const modelId = p.models?.[0]?.id || '';
+        html += `<div class="provider-card">
       <div class="provider-header">
         <div style="display:flex;align-items:center;gap:8px">
-          <span class="provider-name">🔑 ${name}</span>
-          ${isPrimary?'<span class="badge badge-green">✓ Đang dùng</span>':''}
+          <span class="provider-name"><span class="mi mi-sm" style="vertical-align:-3px">vpn_key</span> ${name}</span>
+          ${isPrimary ? '<span class="badge badge-green">✓ Đang dùng</span>' : ''}
         </div>
         <div style="display:flex;gap:6px">
-          ${!isPrimary?`<button class="btn btn-success btn-sm" onclick="setPrimary('${name}','${modelId}')">Đặt làm chính</button>`:''}
-          <button class="btn btn-danger btn-sm" onclick="deleteProvider('${name}')">🗑</button>
+          ${!isPrimary ? `<button class="btn btn-success btn-sm" onclick="setPrimary('${name}','${modelId}')">Đặt làm chính</button>` : ''}
+          <button class="btn btn-danger btn-sm" onclick="deleteProvider('${name}')"><span class="mi mi-xs">delete</span></button>
         </div>
       </div>
       <div class="provider-field"><div class="provider-field-label">Base URL</div>
-        <input class="form-input" style="font-size:12px;font-family:monospace" value="${p.baseUrl||''}" id="url-${name}" onchange="updateProvider('${name}')"></div>
+        <input class="form-input" style="font-size:12px;font-family:monospace" value="${p.baseUrl || ''}" id="url-${name}" onchange="updateProvider('${name}')"></div>
       <div class="provider-field"><div class="provider-field-label">API Key</div>
-        <input class="form-input" style="font-size:12px;font-family:monospace" value="${p.apiKey||''}" id="key-${name}" onchange="updateProvider('${name}')"></div>
+        <input class="form-input" style="font-size:12px;font-family:monospace" value="" id="key-${name}" data-rawkey="${encodeURIComponent(typeof p.apiKey === 'object' ? JSON.stringify(p.apiKey) : String(p.apiKey || ''))}" onchange="updateProvider('${name}')"></div>
       <div style="display:flex;gap:12px;margin-top:4px">
         <div class="provider-field" style="flex:1"><div class="provider-field-label">Loại API</div>
           <select class="form-input" id="api-${name}" onchange="updateProvider('${name}')">
-            <option value="anthropic-messages" ${p.api==='anthropic-messages'?'selected':''}>Anthropic Messages</option>
-            <option value="openai-completions" ${p.api==='openai-completions'?'selected':''}>OpenAI Completions</option>
+            <option value="anthropic-messages" ${p.api === 'anthropic-messages' ? 'selected' : ''}>Anthropic Messages</option>
+            <option value="openai-completions" ${p.api === 'openai-completions' ? 'selected' : ''}>OpenAI Completions</option>
           </select></div>
         <div class="provider-field" style="flex:1"><div class="provider-field-label">Model ID</div>
           <input class="form-input" style="font-size:12px;font-family:monospace" value="${modelId}" id="model-${name}" onchange="updateProvider('${name}')"></div>
       </div>
     </div>`;
-  }
-  document.getElementById('providersContainer').innerHTML = html || '<div class="alert alert-info">Chưa có provider nào.</div>';
-}
+      }
+      document.getElementById('providersContainer').innerHTML = html || '<div class="alert alert-info">Chưa có provider nào.</div>';
+      // Fix: set API key values from data attribute (avoids HTML attribute escaping issues)
+      document.querySelectorAll('[data-rawkey]').forEach(el => {
+        try { el.value = decodeURIComponent(el.getAttribute('data-rawkey')); } catch(e) { el.value = el.getAttribute('data-rawkey'); }
+        el.removeAttribute('data-rawkey');
+      });
+    }
 
-async function updateProvider(name) {
-  if (!currentConfig) return;
-  const p = currentConfig.models.providers[name];
-  p.baseUrl = document.getElementById('url-'+name)?.value;
-  p.apiKey = document.getElementById('key-'+name)?.value;
-  p.api = document.getElementById('api-'+name)?.value;
-  if (p.models?.[0]) { p.models[0].id = document.getElementById('model-'+name)?.value; p.models[0].api = p.api; }
-  const res = await api('/api/config','POST',currentConfig);
-  if (res.success) notify('Đã lưu '+name); else notify('Lỗi: '+res.error,'error');
-}
+    async function updateProvider(name) {
+      if (!currentConfig) return;
+      const p = currentConfig.models.providers[name];
+      p.baseUrl = document.getElementById('url-' + name)?.value;
+      p.apiKey = document.getElementById('key-' + name)?.value;
+      p.api = document.getElementById('api-' + name)?.value;
+      if (p.models?.[0]) { p.models[0].id = document.getElementById('model-' + name)?.value; p.models[0].api = p.api; }
+      const res = await api('/api/config', 'POST', currentConfig);
+      if (res.success) notify('Đã lưu ' + name); else notify('Lỗi: ' + res.error, 'error');
+    }
 
-async function setPrimary(name, modelId) {
-  if (!currentConfig) return;
-  currentConfig.agents.defaults.model.primary = name+'/'+modelId;
-  const res = await api('/api/config','POST',currentConfig);
-  if (res.success) { notify('Đã đặt '+name+' làm chính'); loadApiKeys(); }
-  else notify('Lỗi: '+res.error,'error');
-}
+    async function setPrimary(name, modelId) {
+      if (!currentConfig) return;
+      currentConfig.agents.defaults.model.primary = name + '/' + modelId;
+      const res = await api('/api/config', 'POST', currentConfig);
+      if (res.success) { notify('Đã đặt ' + name + ' làm chính'); loadApiKeys(); }
+      else notify('Lỗi: ' + res.error, 'error');
+    }
 
-async function deleteProvider(name) {
-  if (!confirm('Xoá provider "'+name+'"?')) return;
-  if (!currentConfig) return;
-  delete currentConfig.models.providers[name];
-  const res = await api('/api/config','POST',currentConfig);
-  if (res.success) { notify('Đã xoá '+name); loadApiKeys(); } else notify('Lỗi: '+res.error,'error');
-}
+    async function deleteProvider(name) {
+      if (!confirm('Xoá provider "' + name + '"?')) return;
+      if (!currentConfig) return;
+      delete currentConfig.models.providers[name];
+      const res = await api('/api/config', 'POST', currentConfig);
+      if (res.success) { notify('Đã xoá ' + name); loadApiKeys(); } else notify('Lỗi: ' + res.error, 'error');
+    }
 
-async function saveNewProvider() {
-  const name = document.getElementById('newProviderName').value.trim();
-  const url = document.getElementById('newProviderUrl').value.trim();
-  const key = document.getElementById('newProviderKey').value.trim();
-  const apiType = document.getElementById('newProviderApi').value;
-  const modelId = document.getElementById('newProviderModel').value.trim();
-  if (!name||!url||!key) { notify('Điền đầy đủ thông tin','error'); return; }
-  if (!currentConfig) currentConfig = await api('/api/config');
-  currentConfig.models.providers[name] = {baseUrl:url,apiKey:key,api:apiType,
-    models:[{id:modelId,name:modelId,api:apiType,reasoning:false,input:['text','image'],
-    cost:{input:0,output:0,cacheRead:0,cacheWrite:0},contextWindow:200000,maxTokens:8192}]};
-  const res = await api('/api/config','POST',currentConfig);
-  if (res.success) { notify('Đã thêm '+name); closeModal('providerModal'); loadApiKeys(); }
-  else notify('Lỗi: '+res.error,'error');
-}
+    async function saveNewProvider() {
+      const name = document.getElementById('newProviderName').value.trim();
+      const url = document.getElementById('newProviderUrl').value.trim();
+      const key = document.getElementById('newProviderKey').value.trim();
+      const apiType = document.getElementById('newProviderApi').value;
+      const modelId = document.getElementById('newProviderModel').value.trim();
+      if (!name || !url || !key) { notify('Điền đầy đủ thông tin', 'error'); return; }
+      if (!currentConfig) currentConfig = await api('/api/config');
+      currentConfig.models.providers[name] = {
+        baseUrl: url, apiKey: key, api: apiType,
+        models: [{
+          id: modelId, name: modelId, api: apiType, reasoning: false, input: ['text', 'image'],
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 200000, maxTokens: 8192
+        }]
+      };
+      const res = await api('/api/config', 'POST', currentConfig);
+      if (res.success) { notify('Đã thêm ' + name); closeModal('providerModal'); loadApiKeys(); }
+      else notify('Lỗi: ' + res.error, 'error');
+    }
 
-// ====== MEMORY ======
-async function loadMemory() {
-  const files = await api('/api/memory');
-  if (!Array.isArray(files)||!files.length) {
-    document.getElementById('memoryList').innerHTML='<div class="alert alert-info">Chưa có file bộ nhớ.</div>'; return;
-  }
-  const icons = {profile:'👤',accounts:'🔐',openclaw:'🦞',shopee:'🛒',tiktok:'📱','app-dev':'💻','game-mod':'🎮',neutron:'⚛️','ai-tools':'🤖'};
-  document.getElementById('memoryList').innerHTML = files.map(f => {
-    const base = f.name.replace('.md','');
-    const icon = icons[base]||(base.match(/\d{4}-\d{2}-\d{2}/)?'📅':'📄');
-    return `<div class="memory-file" onclick="openMemoryFile('${f.name}')">
+    // ====== MEMORY ======
+    async function loadMemory() {
+      const files = await api('/api/memory');
+      if (!Array.isArray(files) || !files.length) {
+        document.getElementById('memoryList').innerHTML = '<div class="alert alert-info">Chưa có file bộ nhớ.</div>'; return;
+      }
+      const icons = { profile: '<span class="mi mi-sm">person</span>', accounts: '<span class="mi mi-sm">lock</span>', openclaw: '<span class="mi mi-sm">hub</span>', shopee: '<span class="mi mi-sm">shopping_cart</span>', tiktok: '<span class="mi mi-sm">smartphone</span>', 'app-dev': '<span class="mi mi-sm">laptop</span>', 'game-mod': '<span class="mi mi-sm">sports_esports</span>', neutron: '<span class="mi mi-sm">science</span>', 'ai-tools': '<span class="mi mi-sm">smart_toy</span>' };
+      document.getElementById('memoryList').innerHTML = files.map(f => {
+        const base = f.name.replace('.md', '');
+        const icon = icons[base] || (base.match(/\d{4}-\d{2}-\d{2}/) ? '<span class="mi mi-sm">calendar_month</span>' : '<span class="mi mi-sm">description</span>');
+        return `<div class="memory-file" onclick="openMemoryFile('${f.name}')">
       <div class="memory-file-icon">${icon}</div>
       <div class="memory-file-info">
         <div class="memory-file-name">${f.name}</div>
-        <div class="memory-file-meta">Sửa: ${f.modified} · ${f.lines} dòng · ${(f.size/1024).toFixed(1)} KB</div>
-        <div class="memory-file-preview">${f.preview.replace(/\n/g,' ').replace(/#+\s/g,'').replace(/\*\*/g,'')}</div>
+        <div class="memory-file-meta">Sửa: ${f.modified} · ${f.lines} dòng · ${(f.size / 1024).toFixed(1)} KB</div>
+        <div class="memory-file-preview">${f.preview.replace(/\n/g, ' ').replace(/#+\s/g, '').replace(/\*\*/g, '')}</div>
       </div>
       <span style="color:var(--text3);padding-left:8px;font-size:16px">›</span>
     </div>`;
-  }).join('');
-}
+      }).join('');
+    }
 
-async function openMemoryFile(name) {
-  currentMemoryFile = name;
-  const res = await api('/api/memory/file?name='+encodeURIComponent(name));
-  document.getElementById('memoryModalTitle').textContent = '🧠 '+name;
-  document.getElementById('memoryEditor').value = res.content||'';
-  showModal('memoryModal');
-}
+    async function openMemoryFile(name) {
+      currentMemoryFile = name;
+      const res = await api('/api/memory/file?name=' + encodeURIComponent(name));
+      document.getElementById('memoryModalTitle').textContent = '<span class="mi mi-sm" style="vertical-align:-3px">psychology</span> ' + name;
+      document.getElementById('memoryEditor').value = res.content || '';
+      showModal('memoryModal');
+    }
 
-async function saveMemory() {
-  const res = await api('/api/memory/save','POST',{name:currentMemoryFile,content:document.getElementById('memoryEditor').value});
-  if (res.success) { notify('Đã lưu '+currentMemoryFile); closeModal('memoryModal'); loadMemory(); }
-  else notify('Lỗi: '+res.error,'error');
-}
+    async function saveMemory() {
+      const res = await api('/api/memory/save', 'POST', { name: currentMemoryFile, content: document.getElementById('memoryEditor').value });
+      if (res.success) { notify('Đã lưu ' + currentMemoryFile); closeModal('memoryModal'); loadMemory(); }
+      else notify('Lỗi: ' + res.error, 'error');
+    }
 
-async function deleteCurrentMemory() {
-  if (!confirm('Xoá "'+currentMemoryFile+'"?')) return;
-  const res = await api('/api/memory/delete','POST',{name:currentMemoryFile});
-  if (res.success) { notify('Đã xoá '+currentMemoryFile); closeModal('memoryModal'); loadMemory(); }
-  else notify('Lỗi: '+res.error,'error');
-}
+    async function deleteCurrentMemory() {
+      if (!confirm('Xoá "' + currentMemoryFile + '"?')) return;
+      const res = await api('/api/memory/delete', 'POST', { name: currentMemoryFile });
+      if (res.success) { notify('Đã xoá ' + currentMemoryFile); closeModal('memoryModal'); loadMemory(); }
+      else notify('Lỗi: ' + res.error, 'error');
+    }
 
-// ====== CRON ======
-async function loadCron() {
-  const jobs = await api('/api/cron');
-  if (!Array.isArray(jobs)||!jobs.length) {
-    document.getElementById('cronContainer').innerHTML='<div class="alert alert-info">Không có lịch nào.</div>'; return;
-  }
-  const statusColor = {ok:'badge-green',error:'badge-red'};
-  document.getElementById('cronContainer').innerHTML = jobs.map(j => {
-    const s = j.state||{};
-    const sc = j.schedule||{};
-    const stBadge = s.lastRunStatus ? `<span class="badge ${statusColor[s.lastRunStatus]||'badge-gray'}">${s.lastRunStatus==='ok'?'✅ Thành công':'❌ '+s.lastRunStatus}</span>` : '<span class="badge badge-gray">Chưa chạy</span>';
-    return `<div class="cron-item ${j.enabled?'':'disabled'}">
+    // ====== CRON ======
+    async function loadCron() {
+      const jobs = await api('/api/cron');
+      if (!Array.isArray(jobs) || !jobs.length) {
+        document.getElementById('cronContainer').innerHTML = '<div class="alert alert-info">Không có lịch nào.</div>'; return;
+      }
+      const statusColor = { ok: 'badge-green', error: 'badge-red' };
+      document.getElementById('cronContainer').innerHTML = jobs.map(j => {
+        const s = j.state || {};
+        const sc = j.schedule || {};
+        const stBadge = s.lastRunStatus ? `<span class="badge ${statusColor[s.lastRunStatus] || 'badge-gray'}">${s.lastRunStatus === 'ok' ? '<span class="mi mi-xs" style="vertical-align:-2px">check_circle</span> Thành công' : '<span class="mi mi-xs" style="vertical-align:-2px">error</span> ' + s.lastRunStatus}</span>` : '<span class="badge badge-gray">Chưa chạy</span>';
+        return `<div class="cron-item ${j.enabled ? '' : 'disabled'}">
       <div class="cron-header">
         <div style="flex:1">
           <div class="cron-name">${j.name}</div>
           <div class="cron-meta">
-            <span>🕐 Lịch: <code style="background:var(--bg);padding:1px 5px;border-radius:4px;font-size:10px">${sc.expr||'?'}</code></span>
-            <span>🌏 ${sc.tz||'Asia/Saigon'}</span>
-            ${s.lastRunAtMs? `<span>Chạy lần cuối: ${s.lastDurationMs?'('+(s.lastDurationMs/1000).toFixed(1)+'s)':''}</span>` : ''}
+            <span>🕐 Lịch: <code style="background:var(--bg);padding:1px 5px;border-radius:4px;font-size:10px">${sc.expr || '?'}</code></span>
+            <span>🌏 ${sc.tz || 'Asia/Saigon'}</span>
+            ${s.lastRunAtMs ? `<span>Chạy lần cuối: ${s.lastDurationMs ? '(' + (s.lastDurationMs / 1000).toFixed(1) + 's)' : ''}</span>` : ''}
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-          <label class="toggle"><input type="checkbox" ${j.enabled?'checked':''} onchange="toggleCron('${j.id}',this.checked)"><span class="slider"></span></label>
+          <label class="toggle"><input type="checkbox" ${j.enabled ? 'checked' : ''} onchange="toggleCron('${j.id}',this.checked)"><span class="slider"></span></label>
         </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           ${stBadge}
-          ${s.lastRunAtMs?`<span class="badge badge-gray">Lần cuối: ${s.lastRunAtMs?new Date(s.lastRunAtMs).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–'}</span>`:''}
-          ${s.nextRunAtMs?`<span class="badge badge-blue">Tiếp: ${new Date(s.nextRunAtMs).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>`:''}
+          ${s.lastRunAtMs ? `<span class="badge badge-gray">Lần cuối: ${s.lastRunAtMs ? new Date(s.lastRunAtMs).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–'}</span>` : ''}
+          ${s.nextRunAtMs ? `<span class="badge badge-blue">Tiếp: ${new Date(s.nextRunAtMs).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>` : ''}
         </div>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-ghost btn-sm" onclick="viewCronDetail(${JSON.stringify(j).replace(/"/g,'&quot;')})">Chi tiết</button>
-          <button class="btn btn-success btn-sm" onclick="viewCronRuns('${j.id}','${j.name.replace(/'/g,'')}')">📋 Lịch sử</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCron('${j.id}')">🗑</button>
+          <button class="btn btn-ghost btn-sm" onclick="viewCronDetail(${JSON.stringify(j).replace(/"/g, '&quot;')})">Chi tiết</button>
+          <button class="btn btn-success btn-sm" onclick="viewCronRuns('${j.id}','${j.name.replace(/'/g, '')}')"><span class="mi mi-xs">assignment</span> Lịch sử</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCron('${j.id}')"><span class="mi mi-xs">delete</span></button>
         </div>
       </div>
     </div>`;
-  }).join('');
-}
+      }).join('');
+    }
 
-async function toggleCron(id, enabled) {
-  const res = await api('/api/cron/toggle','POST',{id,enabled});
-  if (res.success) notify(enabled?'Đã bật lịch':'Đã tắt lịch');
-  else { notify('Lỗi: '+res.error,'error'); loadCron(); }
-}
+    async function toggleCron(id, enabled) {
+      const res = await api('/api/cron/toggle', 'POST', { id, enabled });
+      if (res.success) notify(enabled ? 'Đã bật lịch' : 'Đã tắt lịch');
+      else { notify('Lỗi: ' + res.error, 'error'); loadCron(); }
+    }
 
-async function deleteCron(id) {
-  if (!confirm('Xoá lịch này? Không thể hoàn tác.')) return;
-  const res = await api('/api/cron/delete','POST',{id});
-  if (res.success) { notify('Đã xoá lịch'); loadCron(); } else notify('Lỗi: '+res.error,'error');
-}
+    async function deleteCron(id) {
+      if (!confirm('Xoá lịch này? Không thể hoàn tác.')) return;
+      const res = await api('/api/cron/delete', 'POST', { id });
+      if (res.success) { notify('Đã xoá lịch'); loadCron(); } else notify('Lỗi: ' + res.error, 'error');
+    }
 
-function viewCronDetail(j) {
-  document.getElementById('cronModalTitle').textContent = '⏰ '+j.name;
-  document.getElementById('cronModalBody').innerHTML = `
+    function viewCronDetail(j) {
+      document.getElementById('cronModalTitle').textContent = '<span class="mi mi-sm" style="vertical-align:-3px">schedule</span> ' + j.name;
+      document.getElementById('cronModalBody').innerHTML = `
     <div class="form-group"><div class="form-label">Nội dung gửi cho AI</div>
-      <div class="log-content">${(j.payload?.text||'(không có)').replace(/</g,'&lt;')}</div></div>
+      <div class="log-content">${(j.payload?.text || '(không có)').replace(/</g, '&lt;')}</div></div>
     <div class="form-group"><div class="form-label">Thông tin kỹ thuật</div>
-      <div class="log-content">ID: ${j.id}\nAgent: ${j.agentId}\nSession: ${j.sessionKey}\nLịch: ${j.schedule?.expr} (${j.schedule?.tz})\nLần cuối: ${j.state?.lastRunAtMs?new Date(j.state.lastRunAtMs).toLocaleString('vi-VN'):'Chưa'}\nLần tiếp: ${j.state?.nextRunAtMs?new Date(j.state.nextRunAtMs).toLocaleString('vi-VN'):'N/A'}</div></div>`;
-  showModal('cronModal');
-}
+      <div class="log-content">ID: ${j.id}\nAgent: ${j.agentId}\nSession: ${j.sessionKey}\nLịch: ${j.schedule?.expr} (${j.schedule?.tz})\nLần cuối: ${j.state?.lastRunAtMs ? new Date(j.state.lastRunAtMs).toLocaleString('vi-VN') : 'Chưa'}\nLần tiếp: ${j.state?.nextRunAtMs ? new Date(j.state.nextRunAtMs).toLocaleString('vi-VN') : 'N/A'}</div></div>`;
+      showModal('cronModal');
+    }
 
-async function viewCronRuns(jobId, jobName) {
-  document.getElementById('cronModalTitle').textContent = '📋 Lịch sử chạy: ' + jobName;
-  document.getElementById('cronModalBody').innerHTML = '<div style="color:var(--text3);text-align:center;padding:16px">⏳ Đang tải...</div>';
-  showModal('cronModal');
-  const runs = await api('/api/cron/runs?id=' + encodeURIComponent(jobId));
-  if (!Array.isArray(runs) || !runs.length) {
-    document.getElementById('cronModalBody').innerHTML = '<div class="alert alert-info">Chưa có lịch sử chạy.</div>'; return;
-  }
-  document.getElementById('cronModalBody').innerHTML = `
+    async function viewCronRuns(jobId, jobName) {
+      document.getElementById('cronModalTitle').textContent = '<span class="mi mi-sm" style="vertical-align:-3px">assignment</span> Lịch sử chạy: ' + jobName;
+      document.getElementById('cronModalBody').innerHTML = '<div style="color:var(--text3);text-align:center;padding:16px">⏳ Đang tải...</div>';
+      showModal('cronModal');
+      const runs = await api('/api/cron/runs?id=' + encodeURIComponent(jobId));
+      if (!Array.isArray(runs) || !runs.length) {
+        document.getElementById('cronModalBody').innerHTML = '<div class="alert alert-info">Chưa có lịch sử chạy.</div>'; return;
+      }
+      document.getElementById('cronModalBody').innerHTML = `
     <div style="margin-bottom:10px;font-size:11px;color:var(--text3)">${runs.length} lần chạy gần nhất (mới nhất trước)</div>
-    ${runs.slice(0,30).map(r => `
+    ${runs.slice(0, 30).map(r => `
     <div class="run-item">
-      <div class="run-dot ${r.status==='ok'?'ok':r.status==='error'?'error':'unknown'}"></div>
+      <div class="run-dot ${r.status === 'ok' ? 'ok' : r.status === 'error' ? 'error' : 'unknown'}"></div>
       <div class="run-info">
-        <div class="run-ts">${r.ts} ${r.nextRun !== '?' ? '· Tiếp: '+r.nextRun : ''}</div>
-        ${r.summary ? `<div class="run-summary">${r.summary.replace(/</g,'&lt;').replace(/\n/g,' ')}</div>` : ''}
-        <div class="run-duration">${r.durationMs ? (r.durationMs/1000).toFixed(1)+'s' : ''} · ${r.status==='ok'?'✅ Thành công':r.status==='error'?'❌ Lỗi':'❔ '+r.status}</div>
+        <div class="run-ts">${r.ts} ${r.nextRun !== '?' ? '· Tiếp: ' + r.nextRun : ''}</div>
+        ${r.summary ? `<div class="run-summary">${r.summary.replace(/</g, '&lt;').replace(/\n/g, ' ')}</div>` : ''}
+        <div class="run-duration">${r.durationMs ? (r.durationMs / 1000).toFixed(1) + 's' : ''} · ${r.status === 'ok' ? '<span class="mi mi-xs" style="vertical-align:-2px">check_circle</span> Thành công' : r.status === 'error' ? '❌ Lỗi' : '❔ ' + r.status}</div>
       </div>
     </div>`).join('')}
   `;
-}
+    }
 
-// ====== SESSIONS ======
-async function loadSessions() {
-  const sessions = await api('/api/sessions');
-  if (!Array.isArray(sessions)||!sessions.length) {
-    document.getElementById('sessionsContainer').innerHTML='<div class="alert alert-info">Không có phiên nào.</div>'; return;
-  }
-  const chIcons = {telegram:'✈️',webchat:'🌐',whatsapp:'💬',web:'🌐'};
-  document.getElementById('sessionsContainer').innerHTML = sessions.map(s => {
-    const icon = chIcons[s.channel]||'💬';
-    return `<div class="session-row">
+    // ====== SESSIONS ======
+    async function loadSessions() {
+      const sessions = await api('/api/sessions');
+      if (!Array.isArray(sessions) || !sessions.length) {
+        document.getElementById('sessionsContainer').innerHTML = '<div class="alert alert-info">Không có phiên nào.</div>'; return;
+      }
+      const chIcons = { telegram: '<span class="mi mi-sm">send</span>', webchat: '<span class="mi mi-sm">language</span>', whatsapp: '<span class="mi mi-sm">chat</span>', web: '<span class="mi mi-sm">language</span>' };
+      document.getElementById('sessionsContainer').innerHTML = sessions.map(s => {
+        const icon = chIcons[s.channel] || '<span class="mi mi-sm">forum</span>';
+        return `<div class="session-row">
       <div class="session-icon">${icon}</div>
       <div class="session-info">
-        <div class="session-name">${s.label||s.from||s.key.split(':').pop()}</div>
+        <div class="session-name">${s.label || s.from || s.key.split(':').pop()}</div>
         <div class="session-meta">${s.channel} · ${s.chatType} · Cập nhật: ${s.updatedAt}</div>
       </div>
-      <span class="badge badge-${s.channel==='telegram'?'blue':s.channel==='webchat'?'purple':'green'}">${s.channel}</span>
+      <span class="badge badge-${s.channel === 'telegram' ? 'blue' : s.channel === 'webchat' ? 'purple' : 'green'}">${s.channel}</span>
     </div>`;
-  }).join('');
-}
+      }).join('');
+    }
 
-// ====== SKILLS ======
-const skillVI = {
-  'agent-browser':       { name:'🌐 Điều Khiển Trình Duyệt',    desc:'Tự động hoá trình duyệt — click, nhập liệu, chụp màn hình, điều hướng trang web' },
-  'apple-notes':         { name:'📓 Apple Notes',                desc:'Quản lý ghi chú Apple Notes — tạo, sửa, xoá, tìm kiếm và xuất ghi chú trên macOS' },
-  'apple-reminders':     { name:'⏰ Apple Reminders',            desc:'Quản lý nhắc nhở Apple Reminders — thêm, sửa, hoàn thành, xoá và lọc theo ngày' },
-  'computer-use':        { name:'🖥️ Điều Khiển Màn Hình',       desc:'Điều khiển toàn bộ màn hình máy tính — click, gõ phím, cuộn, kéo thả, chụp ảnh màn hình' },
-  'gemini-image-simple': { name:'🎨 Tạo Ảnh AI (Gemini)',        desc:'Tạo và chỉnh sửa ảnh bằng Gemini AI — không cần cài thêm thư viện, chạy được mọi môi trường' },
-  'imsg':                { name:'💬 iMessage / SMS',             desc:'Xem và gửi iMessage/SMS — đọc lịch sử chat, gửi tin nhắn qua Apple Messages' },
-  'macos-local-voice':   { name:'🎙️ Giọng Nói (Offline)',       desc:'Nhận diện và tổng hợp giọng nói hoàn toàn offline trên macOS — không cần internet' },
-  'summarize':           { name:'📄 Tóm Tắt Nội Dung',          desc:'Tóm tắt URL, file PDF, ảnh, video YouTube và nhiều định dạng khác' },
-  'telegram-voice-to-voice-macos': { name:'🎤 Voice-to-Voice Telegram', desc:'Nhận tin nhắn thoại Telegram → trả lời bằng giọng nói — chỉ hỗ trợ Apple Silicon macOS' },
-  'voz':                 { name:'💬 Voz Forum',                  desc:'Đọc và tương tác với diễn đàn Voz.vn' },
-  'zalo':                { name:'📱 Zalo Bot',                   desc:'Tự động hoá Zalo Bot — gửi tin nhắn và xử lý workflow qua Zalo Bot API' },
-  'neutron-mcp':         { name:'💸 Neutron Chuyển Khoản',       desc:'Tự động chuyển khoản VND qua ngân hàng Việt Nam bằng Bitcoin Lightning Network' },
-};
+    // ====== SKILLS ======
+    const skillVI = {
+      'agent-browser': { name: '<span class="mi mi-sm">language</span> Điều Khiển Trình Duyệt', desc: 'Tự động hoá trình duyệt — click, nhập liệu, chụp màn hình, điều hướng trang web' },
+      'apple-notes': { name: '<span class="mi mi-sm">note</span> Apple Notes', desc: 'Quản lý ghi chú Apple Notes — tạo, sửa, xoá, tìm kiếm và xuất ghi chú trên macOS' },
+      'apple-reminders': { name: '<span class="mi mi-sm">alarm</span> Apple Reminders', desc: 'Quản lý nhắc nhở Apple Reminders — thêm, sửa, hoàn thành, xoá và lọc theo ngày' },
+      'computer-use': { name: '<span class="mi mi-sm">desktop_windows</span> Điều Khiển Màn Hình', desc: 'Điều khiển toàn bộ màn hình máy tính — click, gõ phím, cuộn, kéo thả, chụp ảnh màn hình' },
+      'gemini-image-simple': { name: '<span class="mi mi-sm">palette</span> Tạo Ảnh AI (Gemini)', desc: 'Tạo và chỉnh sửa ảnh bằng Gemini AI — không cần cài thêm thư viện, chạy được mọi môi trường' },
+      'imsg': { name: '<span class="mi mi-sm">sms</span> iMessage / SMS', desc: 'Xem và gửi iMessage/SMS — đọc lịch sử chat, gửi tin nhắn qua Apple Messages' },
+      'macos-local-voice': { name: '<span class="mi mi-sm">mic</span> Giọng Nói (Offline)', desc: 'Nhận diện và tổng hợp giọng nói hoàn toàn offline trên macOS — không cần internet' },
+      'summarize': { name: '<span class="mi mi-sm">summarize</span> Tóm Tắt Nội Dung', desc: 'Tóm tắt URL, file PDF, ảnh, video YouTube và nhiều định dạng khác' },
+      'telegram-voice-to-voice-macos': { name: '<span class="mi mi-sm">record_voice_over</span> Voice-to-Voice Telegram', desc: 'Nhận tin nhắn thoại Telegram → trả lời bằng giọng nói — chỉ hỗ trợ Apple Silicon macOS' },
+      'voz': { name: '<span class="mi mi-sm">forum</span> Voz Forum', desc: 'Đọc và tương tác với diễn đàn Voz.vn' },
+      'zalo': { name: '<span class="mi mi-sm">smartphone</span> Zalo Bot', desc: 'Tự động hoá Zalo Bot — gửi tin nhắn và xử lý workflow qua Zalo Bot API' },
+      'neutron-mcp': { name: '<span class="mi mi-sm">payments</span> Neutron Chuyển Khoản', desc: 'Tự động chuyển khoản VND qua ngân hàng Việt Nam bằng Bitcoin Lightning Network' },
+    };
 
-async function loadSkills() {
-  const skills = await api('/api/skills');
-  if (!Array.isArray(skills)||!skills.length) {
-    document.getElementById('skillsContainer').innerHTML='<div class="alert alert-info">Không có skill nào.</div>'; return;
-  }
-  document.getElementById('skillsContainer').innerHTML = skills.map(s => {
-    const vi = skillVI[s.name];
-    const displayName = vi ? vi.name : ('📦 ' + s.name);
-    const displayDesc = vi ? vi.desc : (s.description || 'Không có mô tả');
-    return `
+    async function loadSkills() {
+      const skills = await api('/api/skills');
+      if (!Array.isArray(skills) || !skills.length) {
+        document.getElementById('skillsContainer').innerHTML = '<div class="alert alert-info">Không có skill nào.</div>'; return;
+      }
+      document.getElementById('skillsContainer').innerHTML = skills.map(s => {
+        const vi = skillVI[s.name];
+        const displayName = vi ? vi.name : ('<span class="mi mi-sm">extension</span> ' + s.name);
+        const displayDesc = vi ? vi.desc : (s.description || 'Không có mô tả');
+        return `
     <div class="skill-item">
       <div class="skill-info">
         <div class="skill-name">${displayName}</div>
@@ -817,334 +2689,398 @@ async function loadSkills() {
         ${!vi ? `<div style="font-size:10px;color:var(--text3);margin-top:2px;font-family:monospace">${s.name}</div>` : ''}
       </div>
       <label class="toggle" style="margin-left:16px">
-        <input type="checkbox" ${s.enabled?'checked':''} onchange="toggleSkill('${s.name}',this.checked)">
+        <input type="checkbox" ${s.enabled ? 'checked' : ''} onchange="toggleSkill('${s.name}',this.checked)">
         <span class="slider"></span>
       </label>
     </div>`;
-  }).join('');
-}
+      }).join('');
+    }
 
-async function toggleSkill(name, enabled) {
-  const res = await api('/api/skills/toggle','POST',{name,enabled});
-  if (res.success) notify((enabled?'Đã bật':'Đã tắt')+' skill '+name);
-  else { notify('Lỗi: '+res.error,'error'); loadSkills(); }
-}
+    async function toggleSkill(name, enabled) {
+      const res = await api('/api/skills/toggle', 'POST', { name, enabled });
+      if (res.success) notify((enabled ? 'Đã bật' : 'Đã tắt') + ' skill ' + name);
+      else { notify('Lỗi: ' + res.error, 'error'); loadSkills(); }
+    }
 
-// ====== CHANNELS ======
-async function loadChannels() {
-  const cfg = await api('/api/config'); currentConfig = cfg;
-  const tg = cfg?.channels?.telegram||{};
-  const wa = cfg?.channels?.whatsapp||{};
-  document.getElementById('channelsContainer').innerHTML = `
+    // ====== CHANNELS ======
+    async function loadChannels() {
+      const cfg = await api('/api/config'); currentConfig = cfg;
+      const tg = cfg?.channels?.telegram || {};
+      const wa = cfg?.channels?.whatsapp || {};
+      document.getElementById('channelsContainer').innerHTML = `
     <div class="section">
-      <div class="section-header"><span class="section-title">✈️ Telegram</span>
-        <label class="toggle"><input type="checkbox" id="tgEnabled" ${tg.enabled?'checked':''}><span class="slider"></span></label></div>
+      <div class="section-header"><span class="section-title"><span class="mi mi-xs" style="vertical-align:-2px">send</span> Telegram</span>
+        <label class="toggle"><input type="checkbox" id="tgEnabled" ${tg.enabled ? 'checked' : ''}><span class="slider"></span></label></div>
       <div class="section-body">
         <div class="form-group"><label class="form-label">Bot Token</label>
-          <input class="form-input" style="font-size:12px;font-family:monospace" id="tgToken" value="${tg.botToken||''}"></div>
+          <input class="form-input" style="font-size:12px;font-family:monospace" id="tgToken" value="${tg.botToken || ''}"></div>
         <div class="form-group"><label class="form-label">Cho phép User ID (mỗi ID một dòng)</label>
-          <textarea class="form-input" id="tgAllowFrom">${(tg.allowFrom||[]).join('\n')}</textarea></div>
+          <textarea class="form-input" id="tgAllowFrom">${(tg.allowFrom || []).join('\n')}</textarea></div>
         <div class="form-group"><label class="form-label">Streaming</label>
           <select class="form-input" id="tgStreaming">
-            <option value="partial" ${tg.streaming==='partial'?'selected':''}>Partial</option>
-            <option value="full" ${tg.streaming==='full'?'selected':''}>Full</option>
-            <option value="off" ${tg.streaming==='off'?'selected':''}>Tắt</option>
+            <option value="partial" ${tg.streaming === 'partial' ? 'selected' : ''}>Partial</option>
+            <option value="full" ${tg.streaming === 'full' ? 'selected' : ''}>Full</option>
+            <option value="off" ${tg.streaming === 'off' ? 'selected' : ''}>Tắt</option>
           </select></div>
-        <button class="btn btn-primary" onclick="saveChannels()">💾 Lưu Telegram</button>
+        <button class="btn btn-primary" onclick="saveChannels()"><span class="mi mi-xs">save</span> Lưu Telegram</button>
       </div>
     </div>
     <div class="section">
-      <div class="section-header"><span class="section-title">💬 WhatsApp</span>
-        <label class="toggle"><input type="checkbox" id="waEnabled" ${wa.enabled?'checked':''}><span class="slider"></span></label></div>
+      <div class="section-header"><span class="section-title"><span class="mi mi-xs" style="vertical-align:-2px">chat</span> WhatsApp</span>
+        <label class="toggle"><input type="checkbox" id="waEnabled" ${wa.enabled ? 'checked' : ''}><span class="slider"></span></label></div>
       <div class="section-body">
         <div class="form-group"><label class="form-label">Số điện thoại cho phép (mỗi số 1 dòng, kèm +84)</label>
-          <textarea class="form-input" id="waAllowFrom">${(wa.allowFrom||[]).join('\n')}</textarea></div>
-        <button class="btn btn-primary" onclick="saveChannels()">💾 Lưu WhatsApp</button>
+          <textarea class="form-input" id="waAllowFrom">${(wa.allowFrom || []).join('\n')}</textarea></div>
+        <button class="btn btn-primary" onclick="saveChannels()"><span class="mi mi-xs">save</span> Lưu WhatsApp</button>
       </div>
     </div>`;
-}
+    }
 
-async function saveChannels() {
-  if (!currentConfig) return;
-  currentConfig.channels.telegram = {...currentConfig.channels.telegram,
-    enabled: document.getElementById('tgEnabled')?.checked,
-    botToken: document.getElementById('tgToken')?.value,
-    allowFrom: document.getElementById('tgAllowFrom')?.value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>isNaN(s)?s:parseInt(s)),
-    streaming: document.getElementById('tgStreaming')?.value};
-  currentConfig.channels.whatsapp = {...currentConfig.channels.whatsapp,
-    enabled: document.getElementById('waEnabled')?.checked,
-    allowFrom: document.getElementById('waAllowFrom')?.value.split('\n').map(s=>s.trim()).filter(Boolean)};
-  const res = await api('/api/config','POST',currentConfig);
-  if (res.success) notify('Đã lưu kênh kết nối'); else notify('Lỗi: '+res.error,'error');
-}
+    async function saveChannels() {
+      if (!currentConfig) return;
+      currentConfig.channels.telegram = {
+        ...currentConfig.channels.telegram,
+        enabled: document.getElementById('tgEnabled')?.checked,
+        botToken: document.getElementById('tgToken')?.value,
+        allowFrom: document.getElementById('tgAllowFrom')?.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => isNaN(s) ? s : parseInt(s)),
+        streaming: document.getElementById('tgStreaming')?.value
+      };
+      currentConfig.channels.whatsapp = {
+        ...currentConfig.channels.whatsapp,
+        enabled: document.getElementById('waEnabled')?.checked,
+        allowFrom: document.getElementById('waAllowFrom')?.value.split('\n').map(s => s.trim()).filter(Boolean)
+      };
+      const res = await api('/api/config', 'POST', currentConfig);
+      if (res.success) notify('Đã lưu kênh kết nối'); else notify('Lỗi: ' + res.error, 'error');
+    }
 
-// ====== SETTINGS ======
-async function loadSettings() {
-  const cfg = await api('/api/config'); currentConfig = cfg;
-  const ws = cfg?.tools?.web?.search||{};
-  const agents = cfg?.agents?.defaults||{};
-  document.getElementById('settingsContainer').innerHTML = `
+    // ====== SETTINGS ======
+    async function loadSettings() {
+      const cfg = await api('/api/config'); currentConfig = cfg;
+      const ws = cfg?.tools?.web?.search || {};
+      const agents = cfg?.agents?.defaults || {};
+      document.getElementById('settingsContainer').innerHTML = `
     <div class="section">
       <div class="section-header"><span class="section-title">🤖 Cài Đặt Agent</span></div>
       <div class="section-body">
         <div class="form-group"><label class="form-label">Tác vụ chạy đồng thời tối đa</label>
-          <input type="number" class="form-input" id="maxConcurrent" value="${agents.maxConcurrent||2}" min="1" max="10"></div>
+          <input type="number" class="form-input" id="maxConcurrent" value="${agents.maxConcurrent || 2}" min="1" max="10"></div>
         <div class="form-group"><label class="form-label">Sub-agent chạy đồng thời</label>
-          <input type="number" class="form-input" id="maxSubAgents" value="${agents.subagents?.maxConcurrent||2}" min="1" max="10"></div>
-        <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu</button>
+          <input type="number" class="form-input" id="maxSubAgents" value="${agents.subagents?.maxConcurrent || 2}" min="1" max="10"></div>
+        <button class="btn btn-primary" onclick="saveSettings()"><span class="mi mi-xs">save</span> Lưu</button>
       </div>
     </div>
     <div class="section">
-      <div class="section-header"><span class="section-title">🔍 Web Search</span>
-        <label class="toggle"><input type="checkbox" id="searchEnabled" ${ws.enabled?'checked':''}><span class="slider"></span></label></div>
+      <div class="section-header"><span class="section-title"><span class="mi mi-xs" style="vertical-align:-2px">search</span> Web Search</span>
+        <label class="toggle"><input type="checkbox" id="searchEnabled" ${ws.enabled ? 'checked' : ''}><span class="slider"></span></label></div>
       <div class="section-body">
         <div class="form-group"><label class="form-label">Provider</label>
           <select class="form-input" id="searchProvider">
-            <option value="brave" ${ws.provider==='brave'?'selected':''}>Brave Search</option>
-            <option value="google" ${ws.provider==='google'?'selected':''}>Google</option>
+            <option value="brave" ${ws.provider === 'brave' ? 'selected' : ''}>Brave Search</option>
+            <option value="google" ${ws.provider === 'google' ? 'selected' : ''}>Google</option>
           </select></div>
         <div class="form-group"><label class="form-label">API Key</label>
-          <input class="form-input" style="font-size:12px;font-family:monospace" id="searchKey" value="${ws.apiKey||''}"></div>
-        <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu</button>
+          <input class="form-input" style="font-size:12px;font-family:monospace" id="searchKey" value="${ws.apiKey || ''}"></div>
+        <button class="btn btn-primary" onclick="saveSettings()"><span class="mi mi-xs">save</span> Lưu</button>
       </div>
     </div>
     <div class="section">
       <div class="section-header"><span class="section-title">🖥️ Gateway</span></div>
       <div class="section-body">
-        <div class="alert alert-warning">⚠️ Đổi port cần khởi động lại OpenClaw</div>
+        <div class="alert alert-warning"><span class="mi mi-xs" style="vertical-align:-2px">warning</span> Đổi port cần khởi động lại OpenClaw</div>
         <div class="form-group"><label class="form-label">Gateway Port</label>
-          <input type="number" class="form-input" id="gatewayPort" value="${cfg?.gateway?.port||18789}"></div>
+          <input type="number" class="form-input" id="gatewayPort" value="${cfg?.gateway?.port || 18789}"></div>
         <div class="form-group"><label class="form-label">Auth Token</label>
-          <input class="form-input" style="font-size:12px;font-family:monospace" id="gatewayToken" value="${cfg?.gateway?.auth?.token||''}"></div>
-        <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu</button>
+          <input class="form-input" style="font-size:12px;font-family:monospace" id="gatewayToken" value="${cfg?.gateway?.auth?.token || ''}"></div>
+        <button class="btn btn-primary" onclick="saveSettings()"><span class="mi mi-xs">save</span> Lưu</button>
       </div>
     </div>`;
-}
+    }
 
-async function saveSettings() {
-  if (!currentConfig) return;
-  currentConfig.agents.defaults.maxConcurrent = parseInt(document.getElementById('maxConcurrent')?.value)||2;
-  if (!currentConfig.agents.defaults.subagents) currentConfig.agents.defaults.subagents={};
-  currentConfig.agents.defaults.subagents.maxConcurrent = parseInt(document.getElementById('maxSubAgents')?.value)||2;
-  currentConfig.tools.web.search = {enabled:document.getElementById('searchEnabled')?.checked,
-    provider:document.getElementById('searchProvider')?.value,apiKey:document.getElementById('searchKey')?.value};
-  currentConfig.gateway.port = parseInt(document.getElementById('gatewayPort')?.value)||18789;
-  currentConfig.gateway.auth.token = document.getElementById('gatewayToken')?.value;
-  const res = await api('/api/config','POST',currentConfig);
-  if (res.success) notify('Đã lưu cài đặt'); else notify('Lỗi: '+res.error,'error');
-}
+    async function saveSettings() {
+      if (!currentConfig) return;
+      currentConfig.agents.defaults.maxConcurrent = parseInt(document.getElementById('maxConcurrent')?.value) || 2;
+      if (!currentConfig.agents.defaults.subagents) currentConfig.agents.defaults.subagents = {};
+      currentConfig.agents.defaults.subagents.maxConcurrent = parseInt(document.getElementById('maxSubAgents')?.value) || 2;
+      currentConfig.tools.web.search = {
+        enabled: document.getElementById('searchEnabled')?.checked,
+        provider: document.getElementById('searchProvider')?.value, apiKey: document.getElementById('searchKey')?.value
+      };
+      currentConfig.gateway.port = parseInt(document.getElementById('gatewayPort')?.value) || 18789;
+      currentConfig.gateway.auth.token = document.getElementById('gatewayToken')?.value;
+      const res = await api('/api/config', 'POST', currentConfig);
+      if (res.success) notify('Đã lưu cài đặt'); else notify('Lỗi: ' + res.error, 'error');
+    }
 
-// ====== LOGS ======
-async function loadLogs() {
-  const logs = await api('/api/logs');
-  if (!Array.isArray(logs)||!logs.length) {
-    document.getElementById('logsContainer').innerHTML='<div class="alert alert-info">Không có log nào.</div>'; return;
-  }
-  document.getElementById('logsContainer').innerHTML = logs.map(l=>`
+    // ====== LOGS ======
+    async function loadLogs() {
+      const logs = await api('/api/logs');
+      if (!Array.isArray(logs) || !logs.length) {
+        document.getElementById('logsContainer').innerHTML = '<div class="alert alert-info">Không có log nào.</div>'; return;
+      }
+      document.getElementById('logsContainer').innerHTML = logs.map(l => `
     <div class="section">
       <div class="section-header"><span class="section-title">📝 ${l.name}</span>
         <span style="font-size:11px;color:var(--text3)">${l.modified} ${l.size}</span></div>
-      <div class="section-body"><div class="log-content">${l.content.replace(/</g,'&lt;')}</div></div>
+      <div class="section-body"><div class="log-content">${l.content.replace(/</g, '&lt;')}</div></div>
     </div>`).join('');
-}
+    }
 
     // Proxy chi tiết — đã chuyển vào loadDashboard
 
-// ====== NHẬT KÝ NGÀY ======
-async function loadDiary() {
-  document.getElementById('diaryContainer').innerHTML = '<div style="color:var(--text3);text-align:center;padding:30px">⏳ Đang tải...</div>';
-  const files = await api('/api/diary');
-  if (!Array.isArray(files) || !files.length) {
-    document.getElementById('diaryContainer').innerHTML = '<div class="alert alert-info">Chưa có nhật ký nào.</div>'; return;
-  }
-  const today = new Date().toISOString().slice(0, 10);
-  document.getElementById('diaryContainer').innerHTML =
-    `<div class="alert alert-info" style="margin-bottom:16px">📅 ${files.length} ngày nhật ký. Click để mở rộng từng ngày.</div>` +
-    files.map((f, i) => {
-      const isToday = f.date === today;
-      return `
+    // ====== NHẬT KÝ NGÀY ======
+    async function loadDiary() {
+      document.getElementById('diaryContainer').innerHTML = '<div style="color:var(--text3);text-align:center;padding:30px">⏳ Đang tải...</div>';
+      const files = await api('/api/diary');
+      if (!Array.isArray(files) || !files.length) {
+        document.getElementById('diaryContainer').innerHTML = '<div class="alert alert-info">Chưa có nhật ký nào.</div>'; return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('diaryContainer').innerHTML =
+        `<div class="alert alert-info" style="margin-bottom:16px"><span class="mi mi-xs" style="vertical-align:-2px">calendar_month</span> ${files.length} ngày nhật ký. Click để mở rộng từng ngày.</div>` +
+        files.map((f, i) => {
+          const isToday = f.date === today;
+          return `
       <div class="diary-day-card">
         <div class="diary-day-header" onclick="toggleDiary('diary-${i}',this)">
           <span class="diary-weekday">${f.displayDate.split(',')[0]}</span>
-          <span class="diary-date">${isToday ? '📍 ' : ''}${f.displayDate.split(',')[1]?.trim() || f.date}</span>
+          <span class="diary-date">${isToday ? '<span class="mi mi-xs" style="vertical-align:-2px">location_on</span> ' : ''}${f.displayDate.split(',')[1]?.trim() || f.date}</span>
           <span class="diary-meta">${f.lines} dòng · ${f.modified}</span>
           <span class="diary-chevron ${isToday ? 'open' : ''}">›</span>
         </div>
         <div class="diary-body ${isToday ? 'open' : ''}" id="diary-${i}">
-          ${f.content.replace(/</g,'&lt;')}
+          ${f.content.replace(/</g, '&lt;')}
         </div>
       </div>`;
-    }).join('');
-}
+        }).join('');
+    }
 
-function toggleDiary(id, header) {
-  const body = document.getElementById(id);
-  const chev = header.querySelector('.diary-chevron');
-  body.classList.toggle('open');
-  chev.classList.toggle('open');
-}
+    function toggleDiary(id, header) {
+      const body = document.getElementById(id);
+      const chev = header.querySelector('.diary-chevron');
+      body.classList.toggle('open');
+      chev.classList.toggle('open');
+    }
 
-// ====== LỊCH SỬ HỘI THOẠI ======
-let chatSessions = [];
-async function loadChatHistory() {
-  document.getElementById('chatHistoryList').innerHTML = '<div style="color:var(--text3);text-align:center;padding:30px">⏳ Đang đọc dữ liệu (có thể mất vài giây)...</div>';
-  chatSessions = await api('/api/chats');
-  if (!Array.isArray(chatSessions) || !chatSessions.length) {
-    document.getElementById('chatHistoryList').innerHTML = '<div class="alert alert-info">Không có hội thoại nào.</div>'; return;
-  }
-  const chIcons = {telegram:'✈️', webchat:'🌐', whatsapp:'💬', web:'🌐', unknown:'💬'};
-  document.getElementById('chatHistoryList').innerHTML = `
-    <div class="alert alert-info" style="margin-bottom:16px">💡 Hiển thị ${chatSessions.length} phiên hội thoại. Click vào từng phiên để xem nội dung (200 tin nhắn gần nhất).</div>
+    // ====== LỊCH SỬ HỘI THOẠI ======
+    let chatSessions = [];
+    async function loadChatHistory() {
+      document.getElementById('chatHistoryList').innerHTML = '<div style="color:var(--text3);text-align:center;padding:30px">⏳ Đang đọc dữ liệu (có thể mất vài giây)...</div>';
+      chatSessions = await api('/api/chats');
+      if (!Array.isArray(chatSessions) || !chatSessions.length) {
+        document.getElementById('chatHistoryList').innerHTML = '<div class="alert alert-info">Không có hội thoại nào.</div>'; return;
+      }
+      const chIcons = { telegram: '<span class="mi mi-sm">send</span>', webchat: '<span class="mi mi-sm">language</span>', whatsapp: '<span class="mi mi-sm">chat</span>', web: '<span class="mi mi-sm">language</span>', unknown: '<span class="mi mi-sm">forum</span>' };
+      document.getElementById('chatHistoryList').innerHTML = `
+    <div class="alert alert-info" style="margin-bottom:16px"><span class="mi mi-xs" style="vertical-align:-2px">info</span> Hiển thị ${chatSessions.length} phiên hội thoại. Click vào từng phiên để xem nội dung (200 tin nhắn gần nhất).</div>
     ${chatSessions.filter(s => s.hasFile && s.msgCount > 0).map(s => `
-    <div class="chat-session-card" onclick="openChatSession('${s.sessionId}','${(s.label||s.from||'').replace(/'/g,'')}',' ${s.channel}')">
-      <div class="chat-session-icon">${chIcons[s.channel]||'💬'}</div>
+    <div class="chat-session-card" onclick="openChatSession('${s.sessionId}','${(s.label || s.from || '').replace(/'/g, '')}',' ${s.channel}')">
+      <div class="chat-session-icon">${chIcons[s.channel] || '<span class="mi mi-sm">forum</span>'}</div>
       <div class="chat-session-info">
         <div class="chat-session-name">${s.label || s.from || s.key.split(':').pop()}</div>
         <div class="chat-session-meta">${s.channel} · ${s.msgCount} tin nhắn · ${s.fileSizeKb} KB · Cập nhật: ${s.updatedAt}</div>
       </div>
-      <span class="badge badge-${s.channel==='telegram'?'blue':s.channel==='webchat'?'purple':'green'}" style="flex-shrink:0">${s.channel}</span>
+      <span class="badge badge-${s.channel === 'telegram' ? 'blue' : s.channel === 'webchat' ? 'purple' : 'green'}" style="flex-shrink:0">${s.channel}</span>
     </div>`).join('')}
   `;
-}
+    }
 
-async function openChatSession(sessionId, label, channel) {
-  // Tạo modal chat inline
-  const existing = document.getElementById('chatViewModal');
-  if (existing) existing.remove();
-  const modal = document.createElement('div');
-  modal.id = 'chatViewModal';
-  modal.className = 'modal-overlay show';
-  modal.innerHTML = `
+    async function openChatSession(sessionId, label, channel) {
+      // Tạo modal chat inline
+      const existing = document.getElementById('chatViewModal');
+      if (existing) existing.remove();
+      const modal = document.createElement('div');
+      modal.id = 'chatViewModal';
+      modal.className = 'modal-overlay show';
+      modal.innerHTML = `
     <div class="modal" style="max-width:820px">
       <div class="modal-header">
-        <span class="modal-title">💬 ${label || sessionId.slice(0,8)+'...'}</span>
+        <span class="modal-title"><span class="mi mi-sm" style="vertical-align:-3px">forum</span> ${label || sessionId.slice(0, 8) + '...'}</span>
         <button class="close-btn" onclick="document.getElementById('chatViewModal').remove()">×</button>
       </div>
       <div class="modal-body" id="chatViewBody" style="padding:16px">
         <div style="color:var(--text3);text-align:center;padding:20px">⏳ Đang tải tin nhắn...</div>
       </div>
     </div>`;
-  document.body.appendChild(modal);
-  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+      document.body.appendChild(modal);
+      modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
 
-  const res = await api('/api/chats/messages?id=' + encodeURIComponent(sessionId));
-  if (res.error) {
-    document.getElementById('chatViewBody').innerHTML = `<div class="alert alert-warning">${res.error}</div>`; return;
-  }
-  const msgs = res.messages || [];
-  const total = res.total || 0;
-  const chIcons = {telegram:'✈️', webchat:'🌐', whatsapp:'💬'};
-  const html = msgs.map(m => {
-    const isUser = m.role === 'user';
-    const isAI = m.role === 'assistant';
-    const isOther = !isUser && !isAI;
-    const ts = m.ts ? new Date(m.ts).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
-    const text = m.text.replace(/</g,'&lt;').replace(/\n/g,'<br>');
-    const isTool = m.text.startsWith('[🔧') || m.text.startsWith('[📤');
-    if (isTool) return `
+      const res = await api('/api/chats/messages?id=' + encodeURIComponent(sessionId));
+      if (res.error) {
+        document.getElementById('chatViewBody').innerHTML = `<div class="alert alert-warning">${res.error}</div>`; return;
+      }
+      const msgs = res.messages || [];
+      const total = res.total || 0;
+      const chIcons = { telegram: '✈️', webchat: '🌐', whatsapp: '💬' };
+      const html = msgs.map(m => {
+        const isUser = m.role === 'user';
+        const isAI = m.role === 'assistant';
+        const isOther = !isUser && !isAI;
+        const ts = m.ts ? new Date(m.ts).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        const text = m.text.replace(/</g, '&lt;').replace(/\n/g, '<br>');
+        const isTool = m.text.startsWith('[🔧') || m.text.startsWith('[📤');
+        if (isTool) return `
       <div class="chat-bubble-wrap">
-        <div class="chat-avatar avatar-ai">🔧</div>
+        <div class="chat-avatar avatar-ai"><span class="mi mi-sm">build</span></div>
         <div>
           <div class="chat-bubble bubble-tool">${text}</div>
           <div class="chat-ts">${ts}</div>
         </div>
       </div>`;
-    return `
-      <div class="chat-bubble-wrap ${isUser?'user':''}">
-        <div class="chat-avatar ${isUser?'avatar-user':'avatar-ai'}">${isUser?'👤':'🤖'}</div>
-        <div style="min-width:0;${isUser?'align-items:flex-end;display:flex;flex-direction:column':''} ">
-          <div class="chat-bubble ${isUser?'bubble-user':'bubble-ai'}">${text}</div>
+        return `
+      <div class="chat-bubble-wrap ${isUser ? 'user' : ''}">
+        <div class="chat-avatar ${isUser ? 'avatar-user' : 'avatar-ai'}">${isUser ? '<span class="mi mi-sm">person</span>' : '<span class="mi mi-sm">smart_toy</span>'}</div>
+        <div style="min-width:0;${isUser ? 'align-items:flex-end;display:flex;flex-direction:column' : ''} ">
+          <div class="chat-bubble ${isUser ? 'bubble-user' : 'bubble-ai'}">${text}</div>
           <div class="chat-ts">${ts}</div>
         </div>
       </div>`;
-  }).join('');
+      }).join('');
 
-  document.getElementById('chatViewBody').innerHTML = `
-    ${total > msgs.length ? `<div class="alert alert-info" style="margin-bottom:12px">📌 Hiển thị ${msgs.length} tin nhắn gần nhất (tổng: ${total})</div>` : ''}
+      document.getElementById('chatViewBody').innerHTML = `
+    ${total > msgs.length ? `<div class="alert alert-info" style="margin-bottom:12px"><span class="mi mi-xs" style="vertical-align:-2px">push_pin</span> Hiển thị ${msgs.length} tin nhắn gần nhất (tổng: ${total})</div>` : ''}
     <div class="chat-view" id="chatScrollArea">${html}</div>`;
-  // Scroll xuống cuối
-  setTimeout(() => {
-    const el = document.getElementById('chatScrollArea');
-    if (el) el.scrollTop = el.scrollHeight;
-  }, 100);
-}
+      // Scroll xuống cuối
+      setTimeout(() => {
+        const el = document.getElementById('chatScrollArea');
+        if (el) el.scrollTop = el.scrollHeight;
+      }, 100);
+    }
 
-// ====== HỒ SƠ OPENCLAW ======
-let profileFiles = [];
-let currentProfileFile = null;
+    // ====== HỒ SƠ OPENCLAW ======
+    let profileFiles = [];
+    let currentProfileFile = null;
 
-async function loadProfile() {
-  profileFiles = await api('/api/profile');
-  if (!Array.isArray(profileFiles) || !profileFiles.length) {
-    document.getElementById('profileContainer').innerHTML = '<div class="alert alert-info">Không có file hồ sơ nào.</div>'; return;
-  }
-  const fileIcons = {'USER.md':'👤','SOUL.md':'💎','AGENTS.md':'🤖','MEMORY.md':'🧠','TOOLS.md':'🔧','HEARTBEAT.md':'💓','IDENTITY.md':'🪪'};
-  const fileDesc = {
-    'USER.md':'Thông tin về anh — tên, nghề nghiệp, sở thích, phong cách',
-    'SOUL.md':'Tính cách của OpenClaw — cách suy nghĩ, giá trị, phong cách trả lời',
-    'AGENTS.md':'Quy trình làm việc — cách OpenClaw khởi động, xử lý lỗi, ghi nhớ',
-    'MEMORY.md':'Bộ nhớ dài hạn — thông tin OpenClaw cần nhớ giữa các phiên',
-    'TOOLS.md':'Hướng dẫn dùng tools — browser, search, file...',
-    'HEARTBEAT.md':'Heartbeat — kiểm tra kết nối',
-    'IDENTITY.md':'Danh tính — tên và cách nhận biết bản thân'
-  };
-  // Tab bar
-  const tabs = profileFiles.map((f,i) => `<button class="profile-tab ${i===0?'active':''}" onclick="switchProfileTab('${f.name}',this)">${fileIcons[f.name]||'📄'} ${f.name.replace('.md','')}</button>`).join('');
-  document.getElementById('profileContainer').innerHTML = `
-    <div class="alert alert-warning">⚠️ Các file này ảnh hưởng trực tiếp đến hành vi của OpenClaw. Chỉnh sửa cẩn thận!</div>
+    async function loadProfile() {
+      profileFiles = await api('/api/profile');
+      if (!Array.isArray(profileFiles) || !profileFiles.length) {
+        document.getElementById('profileContainer').innerHTML = '<div class="alert alert-info">Không có file hồ sơ nào.</div>'; return;
+      }
+      const fileIcons = { 'USER.md': '<span class="mi mi-xs">person</span>', 'SOUL.md': '<span class="mi mi-xs">diamond</span>', 'AGENTS.md': '<span class="mi mi-xs">smart_toy</span>', 'MEMORY.md': '<span class="mi mi-xs">psychology</span>', 'TOOLS.md': '<span class="mi mi-xs">build</span>', 'HEARTBEAT.md': '<span class="mi mi-xs">favorite</span>', 'IDENTITY.md': '<span class="mi mi-xs">badge</span>' };
+      const fileDesc = {
+        'USER.md': 'Thông tin về anh — tên, nghề nghiệp, sở thích, phong cách',
+        'SOUL.md': 'Tính cách của OpenClaw — cách suy nghĩ, giá trị, phong cách trả lời',
+        'AGENTS.md': 'Quy trình làm việc — cách OpenClaw khởi động, xử lý lỗi, ghi nhớ',
+        'MEMORY.md': 'Bộ nhớ dài hạn — thông tin OpenClaw cần nhớ giữa các phiên',
+        'TOOLS.md': 'Hướng dẫn dùng tools — browser, search, file...',
+        'HEARTBEAT.md': 'Heartbeat — kiểm tra kết nối',
+        'IDENTITY.md': 'Danh tính — tên và cách nhận biết bản thân'
+      };
+      // Tab bar
+      const tabs = profileFiles.map((f, i) => `<button class="profile-tab ${i === 0 ? 'active' : ''}" onclick="switchProfileTab('${f.name}',this)">${fileIcons[f.name] || '<span class="mi mi-xs">description</span>'} ${f.name.replace('.md', '')}</button>`).join('');
+      document.getElementById('profileContainer').innerHTML = `
+    <div class="alert alert-warning"><span class="mi mi-xs" style="vertical-align:-2px">warning</span> Các file này ảnh hưởng trực tiếp đến hành vi của OpenClaw. Chỉnh sửa cẩn thận!</div>
     <div class="profile-tab-bar">${tabs}</div>
     <div id="profileEditorArea"></div>`;
-  // Hiển thị file đầu tiên
-  if (profileFiles.length > 0) showProfileFile(profileFiles[0].name);
-}
+      // Hiển thị file đầu tiên
+      if (profileFiles.length > 0) showProfileFile(profileFiles[0].name);
+    }
 
-function switchProfileTab(name, el) {
-  document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  showProfileFile(name);
-}
+    function switchProfileTab(name, el) {
+      document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      showProfileFile(name);
+    }
 
-function showProfileFile(name) {
-  currentProfileFile = name;
-  const f = profileFiles.find(p => p.name === name);
-  if (!f) return;
-  const fileDesc = {
-    'USER.md':'Thông tin về anh — tên, nghề nghiệp, sở thích, phong cách trả lời',
-    'SOUL.md':'Tính cách của OpenClaw — cách suy nghĩ, giá trị, phong cách',
-    'AGENTS.md':'Quy trình làm việc — khởi động session, xử lý lỗi, ghi nhớ',
-    'MEMORY.md':'Bộ nhớ dài hạn — thông tin quan trọng cần nhớ qua các phiên',
-    'TOOLS.md':'Hướng dẫn sử dụng công cụ','HEARTBEAT.md':'Heartbeat','IDENTITY.md':'Định danh'
-  };
-  document.getElementById('profileEditorArea').innerHTML = `
+    function showProfileFile(name) {
+      currentProfileFile = name;
+      const f = profileFiles.find(p => p.name === name);
+      if (!f) return;
+      const fileDesc = {
+        'USER.md': 'Thông tin về anh — tên, nghề nghiệp, sở thích, phong cách trả lời',
+        'SOUL.md': 'Tính cách của OpenClaw — cách suy nghĩ, giá trị, phong cách',
+        'AGENTS.md': 'Quy trình làm việc — khởi động session, xử lý lỗi, ghi nhớ',
+        'MEMORY.md': 'Bộ nhớ dài hạn — thông tin quan trọng cần nhớ qua các phiên',
+        'TOOLS.md': 'Hướng dẫn sử dụng công cụ', 'HEARTBEAT.md': 'Heartbeat', 'IDENTITY.md': 'Định danh'
+      };
+      document.getElementById('profileEditorArea').innerHTML = `
     <div class="section">
       <div class="section-header">
         <div>
           <div class="section-title">${f.name}</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:2px">${fileDesc[f.name]||''} · ${f.lines} dòng · Sửa: ${f.modified}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">${fileDesc[f.name] || ''} · ${f.lines} dòng · Sửa: ${f.modified}</div>
         </div>
-        <button class="btn btn-primary" onclick="saveProfileFile()">💾 Lưu thay đổi</button>
+        <button class="btn btn-primary" onclick="saveProfileFile()"><span class="mi mi-xs">save</span> Lưu thay đổi</button>
       </div>
       <div class="section-body">
-        <div class="profile-hint">💡 Các thay đổi sẽ có hiệu lực từ phiên trò chuyện tiếp theo của OpenClaw.</div>
-        <textarea class="form-input" id="profileEditor" style="min-height:500px;font-family:monospace;font-size:12px;line-height:1.6;margin-top:12px">${f.content.replace(/</g,'&lt;')}</textarea>
+        <div class="profile-hint"><span class="mi mi-xs" style="vertical-align:-2px">lightbulb</span> Các thay đổi sẽ có hiệu lực từ phiên trò chuyện tiếp theo của OpenClaw.</div>
+        <textarea class="form-input" id="profileEditor" style="min-height:500px;font-family:monospace;font-size:12px;line-height:1.6;margin-top:12px">${f.content.replace(/</g, '&lt;')}</textarea>
       </div>
     </div>`;
-}
+    }
 
-async function saveProfileFile() {
-  if (!currentProfileFile) return;
-  const content = document.getElementById('profileEditor')?.value;
-  const res = await api('/api/profile/save', 'POST', {name: currentProfileFile, content});
-  if (res.success) {
-    notify('Đã lưu ' + currentProfileFile);
-    // Cập nhật lại local cache
-    const f = profileFiles.find(p => p.name === currentProfileFile);
-    if (f) f.content = content;
-  } else notify('Lỗi: ' + res.error, 'error');
-}
+    async function saveProfileFile() {
+      if (!currentProfileFile) return;
+      const content = document.getElementById('profileEditor')?.value;
+      const res = await api('/api/profile/save', 'POST', { name: currentProfileFile, content });
+      if (res.success) {
+        notify('Đã lưu ' + currentProfileFile);
+        // Cập nhật lại local cache
+        const f = profileFiles.find(p => p.name === currentProfileFile);
+        if (f) f.content = content;
+      } else notify('Lỗi: ' + res.error, 'error');
+    }
 
-loadDashboard();
-setInterval(() => { if(document.getElementById('page-dashboard').classList.contains('active')) loadDashboard(); }, 30000);
-</script>
+
+    // ====== SIDEBAR COLLAPSE ======
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('sidebarCollapsed', document.body.classList.contains('sidebar-collapsed'));
+    }
+    if (localStorage.getItem('sidebarCollapsed') === 'true') document.body.classList.add('sidebar-collapsed');
+
+    // ====== DARK MODE ======
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent = isDark ? 'dark_mode' : 'light_mode';
+      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+    }
+    (function() {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        const icon = document.getElementById('themeIcon');
+        if (icon) icon.textContent = 'light_mode';
+      }
+    })();
+
+    // ====== LIVE CLOCK ======
+    function updateClock() {
+      const now = new Date();
+      const el = document.getElementById('liveClockText');
+      if (el) el.textContent = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ====== KEYBOARD SHORTCUTS ======
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      const shortcuts = {
+        '1': 'dashboard', '2': 'apikeys', '3': 'memory', '4': 'cron',
+        '5': 'sessions', '6': 'chathistory', '7': 'diary', '8': 'skills',
+        '9': 'channels', '0': 'settings'
+      };
+      if (shortcuts[e.key]) {
+        e.preventDefault();
+        const navItems = document.querySelectorAll('.nav-item');
+        const idx = Object.keys(shortcuts).indexOf(e.key);
+        if (navItems[idx]) { showPage(shortcuts[e.key], navItems[idx]); }
+      }
+      if (e.key === 'd' && !e.ctrlKey && !e.metaKey) { toggleTheme(); }
+      if (e.key === 'b' && !e.ctrlKey && !e.metaKey) { toggleSidebar(); }
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+        const killModal = document.getElementById('killModal');
+        if (killModal && killModal.style.display === 'flex') closeKillModal();
+      }
+    });
+
+    loadDashboard();
+    setInterval(() => { if (document.getElementById('page-dashboard').classList.contains('active')) loadDashboard(); }, 30000);
+  </script>
 </body>
+
 </html>
